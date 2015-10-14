@@ -3,8 +3,9 @@
 * OpenStack controller: 1VM with 4GB RAM
 * OpenStack compute: 2VMs with 2GB RAM
 * OpenStack network: 1VM with 1GB RAM
-* OpenStack machines have two networks, public and private.
 * ONOS cluster: 3VMs with 1GB RAM
+* All machines have two networks, one with public and the other with private in a same subnet.
+* All machines are running on [DigitalOcean](http://digitalocean.com)
 
 ### OpenStack Controller Setup
 
