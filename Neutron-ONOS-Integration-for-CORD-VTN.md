@@ -1,0 +1,125 @@
+
+### Dev Environment
+* ONOS cluster: 3VMs with 1GB RAM
+* OpenStack controller: 1VM with 4GB RAM
+* OpenStack compute: 2VMs with 2GB RAM
+* OpenStack network: 1VM with 1GB RA M
+* All the VMs run in DigitalOcean
+* OpenStack machines have two networks public and private.
+
+### OpenStack Controller Setup
+
+**Install networking-onos(Neutron ML2 plugin for ONOS) first.**
+
+```
+hyunsun@openstack-controller master /opt/stack
+$ git clone https://github.com/openstack/networking-onos.git
+
+hyunsun@openstack-controller master /opt/stack/networking-onos
+$ sudo python setup.py install
+```
+
+**Set ONOS access information in `networking-onos/etc/ml2_conf_onos.ini` file.**
+```
+# Configuration options for ONOS ML2 Mechanism driver
+[ml2_onos]
+# (StrOpt) ONOS ReST interface URL. This is a mandatory field.
+url_path = http://104.236.175.176:8181/onos/vtn
+# (StrOpt) Username for authentication. This is a mandatory field.
+username = onos
+# (StrOpt) Password for authentication. This is a mandatory field.
+password = rocks
+```
+
+**Run Devstack with the following config.**
+```
+[[local|localrc]]
+HOST_IP=10.134.231.28
+SERVICE_HOST=10.134.231.28
+RABBIT_HOST=10.134.231.28
+DATABASE_HOST=10.134.231.28
+Q_HOST=10.134.231.28
+
+ADMIN_PASSWORD=nova
+DATABASE_PASSWORD=$ADMIN_PASSWORD
+RABBIT_PASSWORD=$ADMIN_PASSWORD
+SERVICE_PASSWORD=$ADMIN_PASSWORD
+SERVICE_TOKEN=$ADMIN_PASSWORD
+
+DATABASE_TYPE=mysql
+
+# Log
+SCREEN_LOGDIR=/opt/stack/logs/screen
+
+# Images
+IMAGE_URLS="http://cloud-images.ubuntu.com/releases/precise/release/ubuntu-12.04-server-cloudimg-amd64.tar.gz"
+
+NEUTRON_CREATE_INITIAL_NETWORKS=False
+
+Q_ML2_PLUGIN_MECHANISM_DRIVERS=onos_ml2
+Q_PLUGIN_EXTRA_CONF_PATH=/opt/stack/networking-onos/etc
+Q_PLUGIN_EXTRA_CONF_FILES=(ml2_conf_onos.ini)
+
+# Services
+enable_service q-svc
+disable_service n-net
+disable_service n-cpu
+disable_service tempest
+```
+
+### OpenStack Compute Setup
+**Run Devstack with the following config.**
+```
+[[local|localrc]]
+HOST_IP=10.134.231.30  <-- local IP
+SERVICE_HOST=10.134.231.28  <-- controller IP
+RABBIT_HOST=10.134.231.28
+DATABASE_HOST=10.134.231.28
+
+ADMIN_PASSWORD=nova
+DATABASE_PASSWORD=$ADMIN_PASSWORD
+RABBIT_PASSWORD=$ADMIN_PASSWORD
+SERVICE_PASSWORD=$ADMIN_PASSWORD
+SERVICE_TOKEN=$ADMIN_PASSWORD
+
+DATABASE_TYPE=mysql
+
+# Log
+SCREEN_LOGDIR=/opt/stack/logs/screen
+
+# Images
+IMAGE_URLS="http://cloud-images.ubuntu.com/releases/precise/release/ubuntu-12.04-server-cloudimg-amd64.tar.gz"
+
+LIBVIRT_TYPE=qemu
+
+# Services
+ENABLED_SERVICES=n-cpu
+```
+
+### OpenStack Network Setup
+**Run Devstack with the following config.**
+```
+[[local|localrc]]
+# Hosts
+HOST_IP=10.134.94.155
+SERVICE_HOST=10.134.34.216
+RABBIT_HOST=10.134.34.216
+DATABASE_HOST=10.134.34.216
+Q_HOST=10.134.34.216
+
+ADMIN_PASSWORD=nova
+DATABASE_PASSWORD=$ADMIN_PASSWORD
+RABBIT_PASSWORD=$ADMIN_PASSWORD
+SERVICE_PASSWORD=$ADMIN_PASSWORD
+SERVICE_TOKEN=$ADMIN_PASSWORD
+
+DATABASE_TYPE=mysql
+
+# Log
+SCREEN_LOGDIR=/opt/stack/logs/screen
+
+ENABLE_ISOLATED_METADATA=True
+
+# Services
+ENABLED_SERVICES=q-dhcp,q-meta
+```
