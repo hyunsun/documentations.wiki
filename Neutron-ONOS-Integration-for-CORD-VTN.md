@@ -65,9 +65,9 @@ enable_service q-svc
 disable_service n-net
 disable_service n-cpu
 disable_service tempest
-disable c-sch
-disable c-api
-disable c-vol
+disable_service c-sch
+disable_service c-api
+disable_service c-vol
 ```
 
 ### OpenStack Compute Node Setup
