@@ -124,4 +124,36 @@ ENABLED_SERVICES=q-dhcp,q-meta
 ```
 
 ### ONOS Setup
-**Just run ONOS. Make sure to activate onos-app-cordvtn, onos-app-vtn-rsc, and onos-app-vtn-web.**
+**Set OpenStack compute and network node information in `network-cfg.json`**
+```
+{
+    "apps" : {
+        "org.onosproject.cordvtn" : {
+            "cordvtn" : {
+                "ovsdbNodes" : [
+                    {
+			"host" : "compute-01",
+                        "ip" : "compute.01.ip.addr",
+                        "port" : "6640",
+			"bridgeId" : "of:0000000000000001"
+                     },
+                     {
+			"host" : "compute-02",
+                        "ip" : "compute.02.ip.addr",
+                        "port" : "6640",
+			"bridgeId" : "of:0000000000000002"
+                     },
+                     {
+                         "host" : "network",
+                         "ip" : "network.node.ip.addr",
+                         "port" : "6640",
+                         "bridgeId" : "of:0000000000000003"
+                     }
+                ]
+            }
+        }
+    }
+}
+```
+
+**Make sure to activate onos-app-cordvtn, onos-app-vtn-rsc, and onos-app-vtn-web.**
