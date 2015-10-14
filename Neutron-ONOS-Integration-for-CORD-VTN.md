@@ -66,7 +66,7 @@ disable_service n-cpu
 disable_service tempest
 ```
 
-### OpenStack Compute Setup
+### OpenStack Compute Node Setup
 **Run Devstack with the following config.**
 ```ini
 [[local|localrc]]
@@ -95,7 +95,27 @@ LIBVIRT_TYPE=qemu
 ENABLED_SERVICES=n-cpu
 ```
 
-### OpenStack Network Setup
+**Set ovsdb listening mode so that ONOS can have a control of it**
+
+Add the following in `/usr/share/openvswitch/scripts/ovs-ctl` script, right after `set ovsdb-server "$DB_FILE"` line.
+```
+set "$@" --remote=ptcp:6640
+```
+And then restart openvswitch.
+```
+$ sudo service openvswitch-switch restart
+openvswitch-switch stop/waiting
+openvswitch-switch start/running
+
+$ netstat -ntl
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State
+tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN
+tcp        0      0 0.0.0.0:6640            0.0.0.0:*               LISTEN
+tcp6       0      0 :::22      
+```
+
+### OpenStack Network Node Setup
 **Run Devstack with the following config.**
 ```ini
 [[local|localrc]]
@@ -123,6 +143,25 @@ ENABLE_ISOLATED_METADATA=True
 ENABLED_SERVICES=q-dhcp,q-meta
 ```
 
+**Set ovsdb listening mode so that ONOS can have a control of it**
+
+Add the following in `/usr/share/openvswitch/scripts/ovs-ctl` script, right after `set ovsdb-server "$DB_FILE"` line.
+```
+set "$@" --remote=ptcp:6640
+```
+And then restart openvswitch.
+```
+$ sudo service openvswitch-switch restart
+openvswitch-switch stop/waiting
+openvswitch-switch start/running
+
+$ netstat -ntl
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State
+tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN
+tcp        0      0 0.0.0.0:6640            0.0.0.0:*               LISTEN
+tcp6       0      0 :::22      
+```
 ### ONOS Setup
 **Set OpenStack compute and network node information in `network-cfg.json`**
 ```json
