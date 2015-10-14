@@ -10,7 +10,7 @@
 
 **Install networking-onos(Neutron ML2 plugin for ONOS) first.**
 
-```
+```shell
 hyunsun@openstack-controller master /opt/stack
 $ git clone https://github.com/openstack/networking-onos.git
 
@@ -19,7 +19,7 @@ $ sudo python setup.py install
 ```
 
 **Set ONOS access information in `networking-onos/etc/ml2_conf_onos.ini` file.**
-```
+```ini
 # Configuration options for ONOS ML2 Mechanism driver
 [ml2_onos]
 # (StrOpt) ONOS ReST interface URL. This is a mandatory field.
@@ -31,7 +31,7 @@ password = rocks
 ```
 
 **Run Devstack with the following config.**
-```
+```ini
 [[local|localrc]]
 HOST_IP=10.134.231.28
 SERVICE_HOST=10.134.231.28
@@ -68,7 +68,7 @@ disable_service tempest
 
 ### OpenStack Compute Setup
 **Run Devstack with the following config.**
-```
+```ini
 [[local|localrc]]
 HOST_IP=10.134.231.30  <-- local IP
 SERVICE_HOST=10.134.231.28  <-- controller IP
@@ -97,7 +97,7 @@ ENABLED_SERVICES=n-cpu
 
 ### OpenStack Network Setup
 **Run Devstack with the following config.**
-```
+```ini
 [[local|localrc]]
 # Hosts
 HOST_IP=10.134.94.155
