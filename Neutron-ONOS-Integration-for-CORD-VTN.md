@@ -125,23 +125,23 @@ ENABLED_SERVICES=q-dhcp,q-meta
 
 ### ONOS Setup
 **Set OpenStack compute and network node information in `network-cfg.json`**
-```
+```json
 {
     "apps" : {
         "org.onosproject.cordvtn" : {
             "cordvtn" : {
                 "ovsdbNodes" : [
                     {
-			"host" : "compute-01",
+                        "host" : "compute-01",
                         "ip" : "compute.01.ip.addr",
                         "port" : "6640",
-			"bridgeId" : "of:0000000000000001"
+                        "bridgeId" : "of:0000000000000001"
                      },
                      {
-			"host" : "compute-02",
+                        "host" : "compute-02",
                         "ip" : "compute.02.ip.addr",
                         "port" : "6640",
-			"bridgeId" : "of:0000000000000002"
+                        "bridgeId" : "of:0000000000000002"
                      },
                      {
                          "host" : "network",
