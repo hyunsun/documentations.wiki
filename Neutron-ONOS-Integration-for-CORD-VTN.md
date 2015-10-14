@@ -1,10 +1,10 @@
 
 ### Dev Environment
-* ONOS cluster: 3VMs with 1GB RAM
 * OpenStack controller: 1VM with 4GB RAM
 * OpenStack compute: 2VMs with 2GB RAM
 * OpenStack network: 1VM with 1GB RAM
 * OpenStack machines have two networks, public and private.
+* ONOS cluster: 3VMs with 1GB RAM
 
 ### OpenStack Controller Setup
 
