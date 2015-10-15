@@ -200,6 +200,7 @@ tcp6       0      0 :::22
 ```
 
 **Make sure to activate onos-app-cordvtn, onos-app-vtn-rsc, and onos-app-vtn-web.**
+
 **Check OpenStack compute node and network node is visible in ONOS.**
 ```
 onos> devices
@@ -262,4 +263,7 @@ $ nova boot --image f04ed5f1-3784-4f80-aee0-6bf83912c4d0 --flavor 1 --nic net-id
 ^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m    macs=jsonutils.to_primitive(macs))
 ```
 
-Need to fix this first.
+### To Do List
+* Fix ovsdb client bug that fails to set openflow controller for a bridge if Controller table has no rows
+* VM fails to spawn with ONOS ml2 plugin
+* (minor) OpenStack network node Devstack script makes a ovsdb server disconnected
