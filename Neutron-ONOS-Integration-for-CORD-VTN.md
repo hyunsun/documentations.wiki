@@ -247,9 +247,19 @@ $ nova boot --image f04ed5f1-3784-4f80-aee0-6bf83912c4d0 --flavor 1 --nic net-id
 ```
 **Create a VM associated with the network.**
 ```
-2015-10-15 05:18:28.103 ERROR nova.compute.manager [-] Instance failed network setup after 1 attempt(s)
-2015-10-15 05:18:28.103 TRACE nova.compute.manager Traceback (most recent call last):
-2015-10-15 05:18:28.103 TRACE nova.compute.manager   File "/opt/stack/nova/nova/compute/manager.py", line 1547, in _allocate_network_async
+?ERROR
+2015-10-15 05:18:28.103 ^[[01;31mERROR nova.compute.manager [^[[00;36m-^[[01;31m] ^[[01;35m^[[01;31mInstance failed network setup after 1 attempt(s)^[[00m
+^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00mTraceback (most recent call last):
+^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m  File "/opt/stack/nova/nova/compute/manager.py", line 1547, in _allocate_network_async
+^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m    dhcp_options=dhcp_options)
+^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m  File "/opt/stack/nova/nova/network/api.py", line 49, in wrapped
+^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m    return func(self, context, *args, **kwargs)
+^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m  File "/opt/stack/nova/nova/network/base_api.py", line 77, in wrapper
+^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m    res = f(self, context, *args, **kwargs)
+^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m  File "/opt/stack/nova/nova/network/api.py", line 281, in allocate_for_instance
+^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m    nw_info = self.network_rpcapi.allocate_for_instance(context, **args)
+^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m  File "/opt/stack/nova/nova/network/rpcapi.py", line 155, in allocate_for_instance
+^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m    macs=jsonutils.to_primitive(macs))
 ```
 
 Need to fix this first.
