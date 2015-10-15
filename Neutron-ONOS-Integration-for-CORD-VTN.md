@@ -11,7 +11,7 @@
 
 **Install networking-onos(Neutron ML2 plugin for ONOS) first.**
 
-```shell
+```bash
 hyunsun@openstack-controller master /opt/stack
 $ git clone https://github.com/openstack/networking-onos.git
 
