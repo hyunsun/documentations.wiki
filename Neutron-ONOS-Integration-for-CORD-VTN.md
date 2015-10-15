@@ -234,10 +234,22 @@ cc0eedc6-1f75-46f1-bf7c-14a0e797e67b
 ```
 
 ### Neutron-ONOS Integration Test
-**Create a tenant network and subnet with Neutron, and I just used admin tenant for test.**
+**Create a tenant network and subnet with Neutron.**
+```
+hyunsun@openstack-controller master ~/devstack
+$ neutron net-create cord
 
+hyunsun@openstack-controller master ~/devstack
+$ neutron subnet-create cord 192.168.0.0/24
+
+hyunsun@openstack-controller master ~/devstack
+$ nova boot --image f04ed5f1-3784-4f80-aee0-6bf83912c4d0 --flavor 1 --nic net-id=aaaf70a4-f2b2-488e-bffe-63654f7b8a82 server-01
+```
 **Create a VM associated with the network.**
+```
+2015-10-15 05:18:28.103 ERROR nova.compute.manager [-] Instance failed network setup after 1 attempt(s)
+2015-10-15 05:18:28.103 TRACE nova.compute.manager Traceback (most recent call last):
+2015-10-15 05:18:28.103 TRACE nova.compute.manager   File "/opt/stack/nova/nova/compute/manager.py", line 1547, in _allocate_network_async
+```
 
-**Check ONOS log if the VM is detected**
-
-**Now I need to make some rules for the VM to be connected to the network properly.**
+Need to fix this first.
