@@ -264,6 +264,6 @@ $ nova boot --image f04ed5f1-3784-4f80-aee0-6bf83912c4d0 --flavor 1 --nic net-id
 ```
 
 ### To Do List
-* Fix ovsdb client bug that fails to set openflow controller for a bridge if Controller table has no rows
+* Fix ovsdb client bug that fails to set openflow controller for a bridge if Controller table has no rows (Done https://gerrit.onosproject.org/#/c/5659/)
 * VM fails to spawn with ONOS ml2 plugin
 * (minor) OpenStack network node Devstack script makes a ovsdb server disconnected
