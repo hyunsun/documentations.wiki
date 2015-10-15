@@ -200,3 +200,14 @@ tcp6       0      0 :::22
 ```
 
 **Make sure to activate onos-app-cordvtn, onos-app-vtn-rsc, and onos-app-vtn-web.**
+**Check OpenStack compute node and network node is visible in ONOS.**
+
+
+### Neutron-ONOS Integration Test
+**Create a tenant network and subnet with Neutron, and I just used admin tenant for test.**
+
+**Create a VM associated with the network.**
+
+**Check ONOS log if the VM is detected**
+
+**Now I need to make some rules for the VM to be connected to the network properly.**
