@@ -201,7 +201,37 @@ tcp6       0      0 :::22
 
 **Make sure to activate onos-app-cordvtn, onos-app-vtn-rsc, and onos-app-vtn-web.**
 **Check OpenStack compute node and network node is visible in ONOS.**
+```
+onos> devices
+id=of:0000000000000001, available=true, role=MASTER, type=SWITCH, mfr=Nicira, Inc., hw=Open vSwitch, sw=2.0.2, serial=None, managementAddress=compute.01.ip.addr, protocol=OF_13, channelId=compute.01.ip.addr:39031
+id=of:0000000000000002, available=true, role=STANDBY, type=SWITCH, mfr=Nicira, Inc., hw=Open vSwitch, sw=2.0.2, serial=None, managementAddress=compute.02.ip.addr, protocol=OF_13, channelId=compute.02.ip.addr:44920
+id=of:0000000000000003, available=true, role=STANDBY, type=SWITCH, mfr=Nicira, Inc., hw=Open vSwitch, sw=2.0.2, serial=None, managementAddress=network.node.ip.addr, protocol=OF_13, channelId=network.node.ip.addr:35372
+id=ovsdb:compute.01.ip.addr:6640, available=true, role=MASTER, type=CONTROLLER, mfr=unknown, hw=unknown, sw=unknown, serial=unknown, ipaddress=compute.01.ip.addr
+id=ovsdb:compute.02.ip.addr:6640, available=true, role=MASTER, type=CONTROLLER, mfr=unknown, hw=unknown, sw=unknown, serial=unknown, ipaddress=compute.02.ip.addr
+id=ovsdb:network.node.ip.addr:6640, available=true, role=MASTER, type=CONTROLLER, mfr=unknown, hw=unknown, sw=unknown, serial=unknown, ipaddress=network.node.ip.addr
+```
 
+**Check ovsdb status on OpenStack compute node and network node.**
+```
+hyunsun@compute-01 master ~/devstack
+$ sudo ovs-vsctl show
+cc0eedc6-1f75-46f1-bf7c-14a0e797e67b
+    Bridge br-int
+        Controller "tcp:onos.01.ip.addr:6653"
+            is_connected: true
+        Controller "tcp:onos.02.ip.addr:6653"
+            is_connected: true
+        Controller "tcp:onos.03.ip.addr:6653"
+            is_connected: true
+        fail_mode: secure
+        Port br-int
+            Interface br-int
+        Port vxlan
+            Interface vxlan
+                type: vxlan
+                options: {key=flow, local_ip=flow, remote_ip=flow}
+    ovs_version: "2.0.2"
+```
 
 ### Neutron-ONOS Integration Test
 **Create a tenant network and subnet with Neutron, and I just used admin tenant for test.**
