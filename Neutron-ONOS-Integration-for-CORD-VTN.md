@@ -120,7 +120,7 @@ tcp6       0      0 :::22
 ```
 
 ### OpenStack Network Node Setup
-**Comment out the following lines from Devstack script `stack.sh` to prevent old version of ovs installing and restarting**
+**Comment out the following lines from Devstack script `stack.sh` to prevent old version of ovs installed and restarted**
 FYI, `neutron` service is assumed enabled if any services starting with `q-` is enabled. So, it's not configurable in local.conf.
 
 ```
