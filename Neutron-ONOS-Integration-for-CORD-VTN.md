@@ -120,14 +120,23 @@ tcp6       0      0 :::22
 ```
 
 ### OpenStack Network Node Setup
-**Comment out the following lines from Devstack script `stack.sh` to prevent old version of ovs installed and restarted**
-FYI, `neutron` service is assumed enabled if any services starting with `q-` is enabled. So, it's not configurable in local.conf.
+**Comment out the following lines from Devstack script to prevent unwanted ovs or bridge updates.**
+Definitely need to add script like lib/neutron_plugins/onos. Anyway comment out for now.
 
+`stack.sh`
 ```
 #if is_service_enabled neutron; then
 #    install_neutron_agent_packages
 #fi
 ```
+
+`lib/neutron-legacy`
+```
+#if is_neutron_ovs_base_plugin; then
+#    neutron_ovs_base_cleanup
+#fi
+```
+
 
 **Run Devstack with the following config.**
 ```ini
