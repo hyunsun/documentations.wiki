@@ -271,6 +271,14 @@ After the subnet is created, DHCP interface is added on integration bridge of ne
 ```
 hyunsun@openstack-controller master ~/devstack
 $ nova boot --image f04ed5f1-3784-4f80-aee0-6bf83912c4d0 --flavor 1 --nic net-id=aaaf70a4-f2b2-488e-bffe-63654f7b8a82 server-01
+
+hyunsun@openstack-controller master ~/devstack
+$ nova list
++--------------------------------------+-----------+--------+------------+-------------+------------------+
+| ID                                   | Name      | Status | Task State | Power State | Networks         |
++--------------------------------------+-----------+--------+------------+-------------+------------------+
+| a1b5e9ab-41a9-47d3-a070-11805a0ca627 | server-01 | ACTIVE | -          | Running     | cord=192.168.0.3 |
++--------------------------------------+-----------+--------+------------+-------------+------------------+
 ```
 
 After the VM is created, new host detected event is up in CORD-VTN app.
