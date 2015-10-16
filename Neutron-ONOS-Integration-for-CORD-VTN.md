@@ -96,7 +96,7 @@ IMAGE_URLS="http://cloud-images.ubuntu.com/releases/precise/release/ubuntu-12.04
 LIBVIRT_TYPE=qemu
 
 # Services
-ENABLED_SERVICES=n-cpu
+ENABLED_SERVICES=n-cpu,neutron
 ```
 
 **Set ovsdb listening mode so that ONOS can have a control of it**
