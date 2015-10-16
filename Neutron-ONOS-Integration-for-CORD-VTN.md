@@ -234,22 +234,22 @@ id=ovsdb:network.node.ip.addr:6640, available=true, role=MASTER, type=CONTROLLER
 ```
 hyunsun@compute-01 master ~/devstack
 $ sudo ovs-vsctl show
-cc0eedc6-1f75-46f1-bf7c-14a0e797e67b
+cedbbc0a-f9a4-4d30-a3ff-ef9afa813efb
     Bridge br-int
-        Controller "tcp:onos.01.ip.addr:6653"
+        Controller "tcp:198.199.96.13:6653"
             is_connected: true
-        Controller "tcp:onos.02.ip.addr:6653"
+        Controller "tcp:159.203.255.221:6653"
             is_connected: true
-        Controller "tcp:onos.03.ip.addr:6653"
+        Controller "tcp:162.243.151.127:6653"
             is_connected: true
         fail_mode: secure
-        Port br-int
-            Interface br-int
         Port vxlan
             Interface vxlan
                 type: vxlan
                 options: {key=flow, local_ip=flow, remote_ip=flow}
-    ovs_version: "2.0.2"
+        Port br-int
+            Interface br-int
+    ovs_version: "2.3.0"
 ```
 
 ### Neutron-ONOS Integration Test
