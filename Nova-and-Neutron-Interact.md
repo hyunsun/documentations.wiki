@@ -1,5 +1,5 @@
 ### How Nova calls Neutron API
-Nova scheduler selects one compute node when it gets a new instance request. Then the nova-compute running on the selected compute node calls `self.network_api.allocate_for_instance` eventually for a network resource for the new VM. `self.network_api` here is the interface to Neturon if you set `network_api_class` in `nova.conf` properly.
+Nova scheduler selects one compute node when it gets a new instance request. Then the nova-compute running on the selected compute node calls `self.network_api.allocate_for_instance` eventually for a network resource for the new VM. `self.network_api` here is set to the the interface to Neturon if you set `network_api_class` in `nova.conf` properly.
 
 ```python
 class ComputeManager(manager.Manager):
