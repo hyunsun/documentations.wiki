@@ -260,34 +260,25 @@ $ neutron net-create cord
 
 hyunsun@openstack-controller master ~/devstack
 $ neutron subnet-create cord 192.168.0.0/24
-
-hyunsun@openstack-controller master ~/devstack
-$ nova boot --image f04ed5f1-3784-4f80-aee0-6bf83912c4d0 --flavor 1 --nic net-id=aaaf70a4-f2b2-488e-bffe-63654f7b8a82 server-01
 ```
 
-DHCP interface is added. OVSDB provider generates HOST_ADDED event when a new interface is added on integration bridge. Hum...
+After the subnet is created, DHCP interface is added on integration bridge of network node. OVSDB provider generates HOST_ADDED event when a new interface is added on integration bridge. Do I have to fix this?
 ```
 2015-10-15 21:46:36,069 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:3E:6B:9E/null is detected
 ```
  
 **Create a VM associated with the network.**
 ```
-?ERROR
-2015-10-15 05:18:28.103 ^[[01;31mERROR nova.compute.manager [^[[00;36m-^[[01;31m] ^[[01;35m^[[01;31mInstance failed network setup after 1 attempt(s)^[[00m
-^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00mTraceback (most recent call last):
-^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m  File "/opt/stack/nova/nova/compute/manager.py", line 1547, in _allocate_network_async
-^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m    dhcp_options=dhcp_options)
-^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m  File "/opt/stack/nova/nova/network/api.py", line 49, in wrapped
-^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m    return func(self, context, *args, **kwargs)
-^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m  File "/opt/stack/nova/nova/network/base_api.py", line 77, in wrapper
-^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m    res = f(self, context, *args, **kwargs)
-^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m  File "/opt/stack/nova/nova/network/api.py", line 281, in allocate_for_instance
-^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m    nw_info = self.network_rpcapi.allocate_for_instance(context, **args)
-^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m  File "/opt/stack/nova/nova/network/rpcapi.py", line 155, in allocate_for_instance
-^[[01;31m2015-10-15 05:18:28.103 TRACE nova.compute.manager ^[[01;35m^[[00m    macs=jsonutils.to_primitive(macs))
+hyunsun@openstack-controller master ~/devstack
+$ nova boot --image f04ed5f1-3784-4f80-aee0-6bf83912c4d0 --flavor 1 --nic net-id=aaaf70a4-f2b2-488e-bffe-63654f7b8a82 server-01
+```
+
+After the VM is created, new host detected event is up in CORD-VTN app.
+```
+2015-10-16 02:03:26,868 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is detected
 ```
 
 ### To Do List
 * (WIP) Fix ovsdb client bug that fails to set openflow controller for a bridge if Controller table has no rows - https://gerrit.onosproject.org/#/c/5659/
-* (WIP) VM fails to spawn with ONOS ml2 plugin
-* (DONE) OpenStack network node Devstack script makes a ovsdb server restarted and disconnected - (comment out installing openvswitch packages from devstack scrip)
+* (DONE) VM fails to spawn with ONOS ml2 plugin - `network_api_class` was not set to Neutron in compute node. Added `neutron` to `ENABLED_SERVICES` in compute node's Devstack config file.
+* (DONE) OpenStack network node Devstack script makes a ovsdb server restarted and disconnected - commented out installing openvswitch packages from devstack scrip.
