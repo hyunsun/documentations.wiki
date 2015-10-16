@@ -236,11 +236,11 @@ hyunsun@compute-01 master ~/devstack
 $ sudo ovs-vsctl show
 cedbbc0a-f9a4-4d30-a3ff-ef9afa813efb
     Bridge br-int
-        Controller "tcp:198.199.96.13:6653"
+        Controller "tcp:onos.01.ip.addr:6653"
             is_connected: true
-        Controller "tcp:159.203.255.221:6653"
+        Controller "tcp:onos.02.ip.addr:6653"
             is_connected: true
-        Controller "tcp:162.243.151.127:6653"
+        Controller "tcp:onos.03.ip.addr:6653"
             is_connected: true
         fail_mode: secure
         Port vxlan
