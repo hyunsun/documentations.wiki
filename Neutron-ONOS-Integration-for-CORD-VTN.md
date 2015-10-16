@@ -264,6 +264,12 @@ $ neutron subnet-create cord 192.168.0.0/24
 hyunsun@openstack-controller master ~/devstack
 $ nova boot --image f04ed5f1-3784-4f80-aee0-6bf83912c4d0 --flavor 1 --nic net-id=aaaf70a4-f2b2-488e-bffe-63654f7b8a82 server-01
 ```
+
+DHCP interface is added. OVSDB provider generates HOST_ADDED event when a new interface is added on integration bridge. Hum...
+```
+2015-10-15 21:46:36,069 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:3E:6B:9E/null is detected
+```
+ 
 **Create a VM associated with the network.**
 ```
 ?ERROR
