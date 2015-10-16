@@ -121,7 +121,7 @@ tcp6       0      0 :::22
 
 ### OpenStack Network Node Setup
 **Comment out the following lines from Devstack script to prevent unwanted ovs or bridge updates.**
-Definitely need to add script like lib/neutron_plugins/onos. Anyway comment out for now.
+We definitely need to add script for onos plugin like lib/neutron_plugins/onos. Anyway I commented out unnecessary part for now.
 
 `stack.sh`
 ```
