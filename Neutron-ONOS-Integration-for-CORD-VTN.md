@@ -281,12 +281,23 @@ $ nova list
 +--------------------------------------+-----------+--------+------------+-------------+------------------+
 ```
 
-After the VM is created, new host detected event is up in CORD-VTN app.
+After the VM is created, new HOST_ADDED event is up in CORD-VTN app.
 ```
 2015-10-16 02:03:26,868 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is detected
+```
+
+But if I delete the VM, HOST_REMOVED event is up but multiple times mixed with HOST_ADDED events.
+```
+os-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is detected
+2015-10-16 02:16:54,038 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is vanished
+2015-10-16 02:16:54,038 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is vanished
+2015-10-16 02:16:54,045 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is detected
+2015-10-16 02:16:54,045 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is detected
+2015-10-16 02:16:54,080 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is vanished
 ```
 
 ### To Do List
 * (WIP) Fix ovsdb client bug that fails to set openflow controller for a bridge if Controller table has no rows - https://gerrit.onosproject.org/#/c/5659/
 * (DONE) VM fails to spawn with ONOS ml2 plugin - `network_api_class` was not set to Neutron in compute node. Added `neutron` to `ENABLED_SERVICES` in compute node's Devstack config file.
 * (DONE) OpenStack network node Devstack script makes a ovsdb server restarted and disconnected - commented out installing openvswitch packages from devstack scrip.
+* How to handle host removed situation. 
