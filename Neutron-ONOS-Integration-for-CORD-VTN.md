@@ -19,7 +19,7 @@ hyunsun@openstack-controller master /opt/stack/networking-onos
 $ sudo python setup.py install
 ```
 
-**Set ONOS access information in `networking-onos/etc/ml2_conf_onos.ini` file.**
+**Set ONOS access information in `networking-onos/etc/conf_onos.ini` file.**
 ```ini
 # Configuration options for ONOS ML2 Mechanism driver
 [ml2_onos]
@@ -58,7 +58,7 @@ NEUTRON_CREATE_INITIAL_NETWORKS=False
 
 Q_ML2_PLUGIN_MECHANISM_DRIVERS=onos_ml2
 Q_PLUGIN_EXTRA_CONF_PATH=/opt/stack/networking-onos/etc
-Q_PLUGIN_EXTRA_CONF_FILES=(ml2_conf_onos.ini)
+Q_PLUGIN_EXTRA_CONF_FILES=(conf_onos.ini)
 
 # Services
 enable_service q-svc
