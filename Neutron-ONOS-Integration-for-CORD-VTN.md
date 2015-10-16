@@ -288,7 +288,6 @@ After the VM is created, new HOST_ADDED event is up in CORD-VTN app.
 
 But if I delete the VM, HOST_REMOVED event is up but multiple times mixed with HOST_ADDED events.
 ```
-os-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is detected
 2015-10-16 02:16:54,038 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is vanished
 2015-10-16 02:16:54,038 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is vanished
 2015-10-16 02:16:54,045 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is detected
