@@ -189,7 +189,7 @@ tcp        0      0 0.0.0.0:6640            0.0.0.0:*               LISTEN
 tcp6       0      0 :::22      
 ```
 ### ONOS Setup
-**Set OpenStack compute and network node information in `network-cfg.json`**
+**Prepare `network-cfg.json` file with the following information, which specifies OpenStack nodes with OVSDB server**
 ```json
 {
     "apps" : {
@@ -221,10 +221,20 @@ tcp6       0      0 :::22
 }
 ```
 
-**Make sure to activate onos-app-proxyarp, onos-app-cordvtn, onos-app-vtn-rsc, and onos-app-vtn-web.**
+**Make sure to activate onos-app-proxyarp, onos-app-cordvtn, onos-app-vtn-rsc, and onos-app-vtn-web, and start ONOS.**
+
+**Once ONOS is stabilized, push 'network-cfg.json' to the system through REST API"**
+```
+curl --user onos:rocks -X POST -H "Content-Type: application/json" http://onos-01:8181/onos/v1/network/configuration/ -d @network-cfg.json
+```
 
 **Check OpenStack compute node and network node is visible in ONOS.**
 ```
+onos> ovsdbs
+host=compute-01, address=com.node.01.addr:6640, br-int=of:0000000000000001, state=CONNECTED
+host=compute-02, address=com.node.02.addr:6640, br-int=of:0000000000000002, state=CONNECTED
+host=network, address=net.node.00.addr:6640, br-int=of:0000000000000003, state=CONNECTED
+
 onos> devices
 id=of:0000000000000001, available=true, role=MASTER, type=SWITCH, mfr=Nicira, Inc., hw=Open vSwitch, sw=2.0.2, serial=None, managementAddress=compute.01.ip.addr, protocol=OF_13, channelId=compute.01.ip.addr:39031
 id=of:0000000000000002, available=true, role=STANDBY, type=SWITCH, mfr=Nicira, Inc., hw=Open vSwitch, sw=2.0.2, serial=None, managementAddress=compute.02.ip.addr, protocol=OF_13, channelId=compute.02.ip.addr:44920
@@ -250,10 +260,10 @@ cedbbc0a-f9a4-4d30-a3ff-ef9afa813efb
         Port vxlan
             Interface vxlan
                 type: vxlan
-                options: {key=flow, local_ip=flow, remote_ip=flow}
+                options: {key=flow, remote_ip=flow}
         Port br-int
             Interface br-int
-    ovs_version: "2.3.0"
+    ovs_version: "2.3.2"
 ```
 
 ### Neutron-ONOS Integration Test
@@ -264,11 +274,6 @@ $ neutron net-create cord
 
 hyunsun@openstack-controller master ~/devstack
 $ neutron subnet-create cord 192.168.0.0/24
-```
-
-After the subnet is created, DHCP interface is added on integration bridge of network node. OVSDB provider generates HOST_ADDED event when a new interface is added on integration bridge. Do I have to fix this?
-```
-2015-10-15 21:46:36,069 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:3E:6B:9E/null is detected
 ```
  
 **Create a VM associated with the network.**
@@ -285,22 +290,4 @@ $ nova list
 +--------------------------------------+-----------+--------+------------+-------------+------------------+
 ```
 
-After the VM is created, new HOST_ADDED event is up in CORD-VTN app.
-```
-2015-10-16 02:03:26,868 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is detected
-```
-
-But if I delete the VM, HOST_REMOVED event is up but multiple times mixed with HOST_ADDED events.
-```
-2015-10-16 02:16:54,038 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is vanished
-2015-10-16 02:16:54,038 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is vanished
-2015-10-16 02:16:54,045 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is detected
-2015-10-16 02:16:54,045 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is detected
-2015-10-16 02:16:54,080 | INFO  | tn-event-handler | CordVtn                          | 185 - org.onosproject.onos-app-cordvtn - 1.4.0.SNAPSHOT | VM FA:16:3E:44:E4:D9/null is vanished
-```
-
-### To Do List
-* (WIP) Fix ovsdb client bug that fails to set openflow controller for a bridge if Controller table has no rows - https://gerrit.onosproject.org/#/c/5659/
-* (DONE) VM fails to spawn with ONOS ml2 plugin - `network_api_class` was not set to Neutron in compute node. Added `neutron` to `ENABLED_SERVICES` in compute node's Devstack config file.
-* (DONE) OpenStack network node Devstack script makes a ovsdb server restarted and disconnected - commented out installing openvswitch packages from devstack scrip.
-* How to handle host removed situation. 
+ 
