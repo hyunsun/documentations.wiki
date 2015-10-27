@@ -87,6 +87,8 @@ SERVICE_TOKEN=$ADMIN_PASSWORD
 
 DATABASE_TYPE=mysql
 
+NOVA_VNC_ENABLED=True
+
 # Log
 SCREEN_LOGDIR=/opt/stack/logs/screen
 
