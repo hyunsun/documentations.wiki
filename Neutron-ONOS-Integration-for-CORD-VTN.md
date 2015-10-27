@@ -75,7 +75,7 @@ disable_service c-vol
 ```ini
 [[local|localrc]]
 HOST_IP=10.134.231.30  <-- local IP
-SERVICE_HOST=162.243.x.x  <-- controller IP, must be public for console access from Horizon
+SERVICE_HOST=162.243.x.x  <-- controller IP, must be reachable from your test browser for console access from Horizon
 RABBIT_HOST=10.134.231.28
 DATABASE_HOST=10.134.231.28
 
@@ -88,6 +88,8 @@ SERVICE_TOKEN=$ADMIN_PASSWORD
 DATABASE_TYPE=mysql
 
 NOVA_VNC_ENABLED=True
+VNCSERVER_PROXYCLIENT_ADDRESS=$HOST_IP
+VNCSERVER_LISTEN=$HOST_IP
 
 # Log
 SCREEN_LOGDIR=/opt/stack/logs/screen
