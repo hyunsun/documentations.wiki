@@ -221,7 +221,7 @@ tcp6       0      0 :::22
 }
 ```
 
-**Make sure to activate onos-app-cordvtn, onos-app-vtn-rsc, and onos-app-vtn-web.**
+**Make sure to activate onos-app-proxyarp, onos-app-cordvtn, onos-app-vtn-rsc, and onos-app-vtn-web.**
 
 **Check OpenStack compute node and network node is visible in ONOS.**
 ```
