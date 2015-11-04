@@ -30,8 +30,24 @@ username = onos
 # (StrOpt) Password for authentication. This is a mandatory field.
 password = rocks
 ```
+**Neutron configs**
 
-**Devstack config.**
+/etc/neutron/neutron.conf
+```ini
+core_plugin = neutron.plugins.ml2.plugin.Ml2Plugin
+```
+/etc/neutron/plugins/ml2/ml2_conf.ini
+```ini
+[ml2]
+tenant_network_types = vxlan
+type_drivers = vxlan
+mechanism_drivers = onos_ml2
+
+[ml2_type_vxlan]
+vni_ranges = 1001:2000
+```
+
+**You can set the same configs easily with Devstack**
 ```ini
 [[local|localrc]]
 HOST_IP=10.134.231.28
@@ -69,23 +85,7 @@ disable_service c-sch
 disable_service c-api
 disable_service c-vol
 ```
-
-**Relevant Neutron configs**
-`/etc/neutron/neutron.conf`
-```ini
-core_plugin = neutron.plugins.ml2.plugin.Ml2Plugin
-```
-`/etc/neutron/plugins/ml2/ml2_conf.ini`
-```ini
-[ml2]
-tenant_network_types = vxlan
-type_drivers = vxlan
-mechanism_drivers = onos_ml2
-
-[ml2_type_vxlan]
-vni_ranges = 1001:2000
-```
-Run Neutron server with Devstack or if you launch it directly, don't forget to set `conf_onos.ini` as a config as well as `ml2_conf.ini` and `neutron.conf`.
+Now run Neutron server with Devstack or if you launch it directly, don't forget to set `conf_onos.ini` as a config as well as `ml2_conf.ini` and `neutron.conf`.
 ```
 /usr/bin/python /usr/local/bin/neutron-server --config-file /etc/neutron/neutron.conf --config-file /etc/neutron/plugins/ml2/ml2_conf.ini --config-file /opt/stack/networking-onos/etc/conf_onos.ini
 ``` 
