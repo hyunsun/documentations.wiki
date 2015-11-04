@@ -30,7 +30,7 @@ username = onos
 # (StrOpt) Password for authentication. This is a mandatory field.
 password = rocks
 ```
-**Neutron configs**
+**Relevant Neutron configs**
 
 /etc/neutron/neutron.conf
 ```ini
