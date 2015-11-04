@@ -31,7 +31,7 @@ username = onos
 password = rocks
 ```
 
-**Run Devstack with the following config.**
+**Devstack config.**
 ```ini
 [[local|localrc]]
 HOST_IP=10.134.231.28
