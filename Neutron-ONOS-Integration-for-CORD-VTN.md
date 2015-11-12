@@ -181,7 +181,7 @@ tcp6       0      0 :::22
 curl --user onos:rocks -X POST -H "Content-Type: application/json" http://onos-01:8181/onos/v1/network/configuration/ -d @network-cfg.json
 ```
 
-**Check OpenStack compute node and network node is visible in ONOS.**
+**Check OpenStack compute nodes are visible in ONOS.**
 ```
 onos> cordvtn-nodes
 hostname=compute-01, ovsdb=com.01.ip.addr:6640, br-int=of:0000000000000001, init=COMPLETE
@@ -193,7 +193,7 @@ id=of:0000000000000001, available=true, role=MASTER, type=SWITCH, mfr=Nicira, In
 id=of:0000000000000002, available=true, role=STANDBY, type=SWITCH, mfr=Nicira, Inc., hw=Open vSwitch, sw=2.0.2, serial=None, managementAddress=compute.02.ip.addr, protocol=OF_13, channelId=compute.02.ip.addr:44920
 ```
 
-**Check ovsdb status on OpenStack compute node and network node.**
+**Check ovsdb status on OpenStack compute node.**
 ```
 hyunsun@compute-01 master ~/devstack
 $ sudo ovs-vsctl show
