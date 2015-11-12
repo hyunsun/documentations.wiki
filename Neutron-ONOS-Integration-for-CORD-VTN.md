@@ -2,7 +2,6 @@
 ### Dev Environment
 * OpenStack controller: 1VM with 4GB RAM
 * OpenStack compute: 2VMs with 2GB RAM
-* OpenStack network: 1VM with 1GB RAM
 * ONOS cluster: 3VMs with 1GB RAM
 * All machines have two networks, one with public and the other with private in a same subnet.
 * All machines are running on [DigitalOcean](http://digitalocean.com)
@@ -69,6 +68,8 @@ SCREEN_LOGDIR=/opt/stack/logs/screen
 
 # Images
 IMAGE_URLS="http://cloud-images.ubuntu.com/releases/precise/release/ubuntu-12.04-server-cloudimg-amd64.tar.gz"
+
+FORCE_CONFIG_DRIVE=always
 
 NEUTRON_CREATE_INITIAL_NETWORKS=False
 
@@ -144,70 +145,8 @@ tcp6       0      0 :::22
 ```
 
 ### OpenStack Network Node Setup
-**Comment out the following lines from Devstack script to prevent unwanted ovs or bridge updates.**
-We definitely need to add script for onos plugin like lib/neutron_plugins/onos. Anyway I commented out unnecessary part for now.
+**CORD VTN does not need network node anymore. We use ONOS DHCP service for assigning IP address to VM, and also use NOVA config drive for metadata service.***
 
-`stack.sh`
-```
-#if is_service_enabled neutron; then
-#    install_neutron_agent_packages
-#fi
-```
-
-`lib/neutron-legacy`
-```
-#if is_neutron_ovs_base_plugin; then
-#    neutron_ovs_base_cleanup
-#fi
-```
-
-
-**Run Devstack with the following config.**
-```ini
-[[local|localrc]]
-# Hosts
-HOST_IP=10.134.94.155
-SERVICE_HOST=10.134.34.216
-RABBIT_HOST=10.134.34.216
-DATABASE_HOST=10.134.34.216
-Q_HOST=10.134.34.216
-
-ADMIN_PASSWORD=nova
-DATABASE_PASSWORD=$ADMIN_PASSWORD
-RABBIT_PASSWORD=$ADMIN_PASSWORD
-SERVICE_PASSWORD=$ADMIN_PASSWORD
-SERVICE_TOKEN=$ADMIN_PASSWORD
-
-DATABASE_TYPE=mysql
-
-# Log
-SCREEN_LOGDIR=/opt/stack/logs/screen
-
-ENABLE_ISOLATED_METADATA=True
-
-# Services
-ENABLED_SERVICES=q-dhcp,q-meta
-```
-
-**Set ovsdb listening mode so that ONOS can have a control of it**
-
-Add the following in `/usr/share/openvswitch/scripts/ovs-ctl` script, right after `set ovsdb-server "$DB_FILE"` line.
-```
-set "$@" --remote=ptcp:6640
-```
-And then restart openvswitch.
-```
-$ sudo service openvswitch-switch restart
-openvswitch-switch stop/waiting
-openvswitch-switch start/running
-
-$ netstat -ntl
-Active Internet connections (only servers)
-Proto Recv-Q Send-Q Local Address           Foreign Address         State
-tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN
-tcp        0      0 0.0.0.0:6640            0.0.0.0:*               LISTEN
-tcp6       0      0 :::22      
-```
 ### ONOS Setup
 **Prepare `network-cfg.json` file with the following information, which specifies OpenStack nodes with OVSDB server**
 ```json
@@ -215,24 +154,18 @@ tcp6       0      0 :::22
     "apps" : {
         "org.onosproject.cordvtn" : {
             "cordvtn" : {
-                "ovsdbNodes" : [
+                "nodes" : [
                     {
-                        "host" : "compute-01",
-                        "ip" : "compute.01.ip.addr",
-                        "port" : "6640",
+                        "hostname" : "compute-01",
+                        "ovsdbIp" : "compute.01.ip.addr",
+                        "ovsdbPort" : "6640",
                         "bridgeId" : "of:0000000000000001"
                      },
                      {
-                        "host" : "compute-02",
-                        "ip" : "compute.02.ip.addr",
-                        "port" : "6640",
+                        "hostname" : "compute-02",
+                        "ovsdbIp" : "compute.02.ip.addr",
+                        "ovsdbPort" : "6640",
                         "bridgeId" : "of:0000000000000002"
-                     },
-                     {
-                         "host" : "network",
-                         "ip" : "network.node.ip.addr",
-                         "port" : "6640",
-                         "bridgeId" : "of:0000000000000003"
                      }
                 ]
             }
@@ -241,7 +174,7 @@ tcp6       0      0 :::22
 }
 ```
 
-**Make sure to activate onos-app-proxyarp, onos-app-cordvtn, onos-app-vtn-rsc, and onos-app-vtn-web, and start ONOS.**
+**Make sure to activate onos-app-proxyarp, onos-app-dhcp, onos-app-cordvtn, onos-app-openstackswitching**
 
 **Once ONOS is stabilized, push 'network-cfg.json' to the system through REST API"**
 ```
@@ -250,18 +183,14 @@ curl --user onos:rocks -X POST -H "Content-Type: application/json" http://onos-0
 
 **Check OpenStack compute node and network node is visible in ONOS.**
 ```
-onos> ovsdbs
-host=compute-01, address=com.node.01.addr:6640, br-int=of:0000000000000001, state=CONNECTED
-host=compute-02, address=com.node.02.addr:6640, br-int=of:0000000000000002, state=CONNECTED
-host=network, address=net.node.00.addr:6640, br-int=of:0000000000000003, state=CONNECTED
+onos> cordvtn-nodes
+hostname=compute-01, ovsdb=com.01.ip.addr:6640, br-int=of:0000000000000001, init=COMPLETE
+hostname=compute-02, ovsdb=com.02.ip.addr:6640, br-int=of:0000000000000002, init=COMPLETE
+Total 2 nodes
 
 onos> devices
 id=of:0000000000000001, available=true, role=MASTER, type=SWITCH, mfr=Nicira, Inc., hw=Open vSwitch, sw=2.0.2, serial=None, managementAddress=compute.01.ip.addr, protocol=OF_13, channelId=compute.01.ip.addr:39031
 id=of:0000000000000002, available=true, role=STANDBY, type=SWITCH, mfr=Nicira, Inc., hw=Open vSwitch, sw=2.0.2, serial=None, managementAddress=compute.02.ip.addr, protocol=OF_13, channelId=compute.02.ip.addr:44920
-id=of:0000000000000003, available=true, role=STANDBY, type=SWITCH, mfr=Nicira, Inc., hw=Open vSwitch, sw=2.0.2, serial=None, managementAddress=network.node.ip.addr, protocol=OF_13, channelId=network.node.ip.addr:35372
-id=ovsdb:compute.01.ip.addr:6640, available=true, role=MASTER, type=CONTROLLER, mfr=unknown, hw=unknown, sw=unknown, serial=unknown, ipaddress=compute.01.ip.addr
-id=ovsdb:compute.02.ip.addr:6640, available=true, role=MASTER, type=CONTROLLER, mfr=unknown, hw=unknown, sw=unknown, serial=unknown, ipaddress=compute.02.ip.addr
-id=ovsdb:network.node.ip.addr:6640, available=true, role=MASTER, type=CONTROLLER, mfr=unknown, hw=unknown, sw=unknown, serial=unknown, ipaddress=network.node.ip.addr
 ```
 
 **Check ovsdb status on OpenStack compute node and network node.**
