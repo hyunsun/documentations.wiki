@@ -169,6 +169,15 @@ tcp6       0      0 :::22
                      }
                 ]
             }
+        },
+        "org.onosproject.openstackswitching" : {
+            "openstackswitching" : {
+                 "do_not_push_flows" : "true",
+                 "neutron_server" : "controller.node.ip.addr",
+                 "keystone_server" : "controller.node.ip.addr",
+                 "user_name" : "admin",
+                 "password" : "passwd"
+             }
         }
     }
 }
