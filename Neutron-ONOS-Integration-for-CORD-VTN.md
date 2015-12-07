@@ -170,6 +170,12 @@ tcp6       0      0 :::22
                         "ovsdbIp" : "compute.02.ip.addr",
                         "ovsdbPort" : "6640",
                         "bridgeId" : "of:0000000000000002"
+                     },
+                     {
+                        "hostname" : "network",
+                        "ovsdbIp" : "network.node.ip.addr",
+                        "ovsdbPort" : "6640",
+                        "bridgeId" : "of:0000000000000003"
                      }
                 ]
             }
@@ -177,8 +183,8 @@ tcp6       0      0 :::22
         "org.onosproject.openstackswitching" : {
             "openstackswitching" : {
                  "do_not_push_flows" : "true",
-                 "neutron_server" : "controller.node.ip.addr",
-                 "keystone_server" : "controller.node.ip.addr",
+                 "neutron_server" : "http://neutron.node.ip.addr:9696/v2.0/",
+                 "keystone_server" : "http://keystone.node.ip.addr:5000/v2.0/",
                  "user_name" : "admin",
                  "password" : "passwd"
              }
