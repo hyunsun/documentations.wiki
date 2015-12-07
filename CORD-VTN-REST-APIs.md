@@ -1,9 +1,9 @@
 ## Service Dependency
 |Method|Path|Description|
 |---|---|---|
-|POST|cordvtn/service-dependency/{tenantServiceId}|creates service dependency|
-|DELETE|cordvtn/service-dependency/{tenantServiceId}|removes service dependency|
-|PUT|cordvtn/service-dependency/{tenantServiceId}|updates service dependency|
+|POST|cordvtn/service-dependency/{serviceId}|creates service dependencies|
+|DELETE|cordvtn/service-dependency/{serviceId}|removes service dependencies|
+|PUT|cordvtn/service-dependency/{serviceId}|updates service dependencies|
 
 _Service ID is identical to Neutron network ID associated with the service._
 
