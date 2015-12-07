@@ -203,6 +203,7 @@ curl --user onos:rocks -X POST -H "Content-Type: application/json" http://onos-0
 onos> cordvtn-nodes
 hostname=compute-01, ovsdb=com.01.ip.addr:6640, br-int=of:0000000000000001, init=COMPLETE
 hostname=compute-02, ovsdb=com.02.ip.addr:6640, br-int=of:0000000000000002, init=COMPLETE
+hostname=network, ovsdb=net.node.ip.addr:6640, br-int=of:0000000000000003, init=COMPLETE
 Total 2 nodes
 
 onos> devices
