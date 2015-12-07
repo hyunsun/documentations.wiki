@@ -6,7 +6,7 @@
 
 _Service ID is identical to Neutron network ID associated with the service._
 
-**POST/DELETE Json Request**
+**Json Request**
 ```json
 {
     "service_dependency": {
@@ -16,4 +16,9 @@ _Service ID is identical to Neutron network ID associated with the service._
         ]
     }
 }
-```
+``` 
+
+**Response**
+
+* Normal response codes: 200
+* Error response codes: badRequest (400)
