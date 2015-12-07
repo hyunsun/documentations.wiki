@@ -4,7 +4,7 @@
 |POST|cordvtn/service-dependency/{tenantServiceId}|creates service dependency|
 |DELETE|cordvtn/service-dependency/{tenantServiceId}|removes service dependency|
 
-Service ID is identical to Neutron network ID associated with the service.
+_Service ID is identical to Neutron network ID associated with the service._
 
 **POST/DELETE Json Request**
 ```json
