@@ -192,9 +192,7 @@ tcp6       0      0 :::22
     }
 }
 ```
-
-**Make sure to activate onos-app-proxyarp, onos-app-dhcp, onos-app-cordvtn, onos-app-openstackswitching**
-
+**Make sure to activate onos-app-cordvtn**
 **Once ONOS is stabilized, push 'network-cfg.json' to the system through REST API"**
 ```
 curl --user onos:rocks -X POST -H "Content-Type: application/json" http://onos-01:8181/onos/v1/network/configuration/ -d @network-cfg.json
