@@ -45,7 +45,11 @@ mechanism_drivers = onos_ml2
 [ml2_type_vxlan]
 vni_ranges = 1001:2000
 ```
-
+/etc/nova/nova.conf
+```ini
+[DEFAULT]
+force_config_drive = always
+```
 **You can set the same configs easily with Devstack**
 ```ini
 [[local|localrc]]
