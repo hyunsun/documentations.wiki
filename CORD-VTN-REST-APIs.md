@@ -23,12 +23,10 @@ _Service ID is identical to Neutron network ID associated with the service._
 ```json
 {
     "service_dependency": {
-        "old_provider_services": [
-            "8bab8453-1bc9-45af-8c70-f83aa9b50453",
-            "4e8e5957-649f-477b-9e5b-f1f75b21c03c"
-        ],
-        "new_provider_services": [
+        "add_provider_services": [
             "8bab8453-1bc9-45af-8c70-f83aa9b50453"
+        ],
+        "remove_provider_services": [
         ]
     }
 }
