@@ -1,7 +1,8 @@
 
 ### Dev Environment
-* OpenStack controller: 1VM with 4GB RAM
-* OpenStack compute: 2VMs with 2GB RAM
+* OpenStack controller: 1VM with 4GB RAM, runs OpenStack services
+* OpenStack compute: 2VMs with 2GB RAM, runs `nova-compute`
+* OpenStack network: 1VM with 1GB RAM, runs `neutron-l3-agent`
 * ONOS cluster: 3VMs with 1GB RAM
 * All machines have two networks, one with public and the other with private in a same subnet.
 * All machines are running on [DigitalOcean](http://digitalocean.com)
@@ -149,7 +150,32 @@ tcp6       0      0 :::22
 ```
 
 ### OpenStack Network Node Setup
-**CORD VTN does not need network node anymore. We use ONOS DHCP service for assigning IP address to VM, and also use NOVA config drive for metadata service.***
+**Run Devstack with the following config.**
+```ini
+[[local|localrc]]
+HOST_IP=10.134.231.30  <-- local IP
+SERVICE_10.134.231.28 <-- controller IP
+RABBIT_HOST=10.134.231.28
+DATABASE_HOST=10.134.231.28
+
+ADMIN_PASSWORD=nova
+DATABASE_PASSWORD=$ADMIN_PASSWORD
+RABBIT_PASSWORD=$ADMIN_PASSWORD
+SERVICE_PASSWORD=$ADMIN_PASSWORD
+SERVICE_TOKEN=$ADMIN_PASSWORD
+
+DATABASE_TYPE=mysql
+
+NOVA_VNC_ENABLED=True
+VNCSERVER_PROXYCLIENT_ADDRESS=$HOST_IP
+VNCSERVER_LISTEN=$HOST_IP
+
+# Log
+SCREEN_LOGDIR=/opt/stack/logs/screen
+
+# Services
+ENABLED_SERVICES=q-l3
+```
 
 ### ONOS Setup
 **Prepare `network-cfg.json` file with the following information, which specifies OpenStack nodes with OVSDB server**
