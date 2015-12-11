@@ -150,6 +150,44 @@ tcp6       0      0 :::22
 ```
 
 ### OpenStack Network Node Setup
+**Comment out the following lines from Devstack script to prevent unwanted ovs or bridge updates.**
+We definitely need to add script for onos plugin like lib/neutron_plugins/onos. Anyway I commented out unnecessary part for now.
+
+`stack.sh`
+```
+#if is_service_enabled neutron; then
+#    install_neutron_agent_packages
+#fi
+```
+
+`lib/neutron-legacy`
+```
+#if is_neutron_ovs_base_plugin; then
+#    neutron_ovs_base_cleanup
+#fi
+```
+
+**Set ovsdb listening mode so that ONOS can have a control of it**
+
+Add the following in `/usr/share/openvswitch/scripts/ovs-ctl` script, right after `set ovsdb-server "$DB_FILE"` line.
+```
+set "$@" --remote=ptcp:6640
+```
+And then restart openvswitch.
+```
+$ sudo service openvswitch-switch restart
+openvswitch-switch stop/waiting
+openvswitch-switch start/running
+
+$ netstat -ntl
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State
+tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN
+tcp        0      0 0.0.0.0:6640            0.0.0.0:*               LISTEN
+tcp6       0      0 :::22      
+```
+
+
 **Run Devstack with the following config.**
 ```ini
 [[local|localrc]]
@@ -176,6 +214,9 @@ SCREEN_LOGDIR=/opt/stack/logs/screen
 # Services
 ENABLED_SERVICES=q-l3
 ```
+
+After done with DevStack, `br-ex` bridge would be created.
+
 
 ### ONOS Setup
 **Prepare `network-cfg.json` file with the following information, which specifies OpenStack nodes with OVSDB server**
@@ -263,24 +304,94 @@ cedbbc0a-f9a4-4d30-a3ff-ef9afa813efb
 **Create a tenant network and subnet with Neutron.**
 ```
 hyunsun@openstack-controller master ~/devstack
-$ neutron net-create cord
+$ neutron net-create net-01
 
 hyunsun@openstack-controller master ~/devstack
-$ neutron subnet-create cord 192.168.0.0/24
+$ neutron subnet-create --name subnet-01 net-01 192.168.0.0/24
+
+hyunsun@openstack-controller master ~/devstack
+$ neutron router-create router-01
+
+hyunsun@openstack-controller master ~/devstack
+$ neutron router-interface-add router-01 subnet-01
 ```
- 
-**Create a VM associated with the network.**
+
+**Create a VM.**
 ```
 hyunsun@openstack-controller master ~/devstack
-$ nova boot --image f04ed5f1-3784-4f80-aee0-6bf83912c4d0 --flavor 1 --nic net-id=aaaf70a4-f2b2-488e-bffe-63654f7b8a82 server-01
+$ nova keypair-add admin
+
+(Save the private key for use to access VM)
+
+hyunsun@openstack-controller master ~/devstack
+$ nova boot --image f04ed5f1-3784-4f80-aee0-6bf83912c4d0 --flavor 1 --nic net-id=aaaf70a4-f2b2-488e-bffe-63654f7b8a82 --key-name admin server-01
 
 hyunsun@openstack-controller master ~/devstack
 $ nova list
 +--------------------------------------+-----------+--------+------------+-------------+------------------+
 | ID                                   | Name      | Status | Task State | Power State | Networks         |
 +--------------------------------------+-----------+--------+------------+-------------+------------------+
-| a1b5e9ab-41a9-47d3-a070-11805a0ca627 | server-01 | ACTIVE | -          | Running     | cord=192.168.0.3 |
+| a1b5e9ab-41a9-47d3-a070-11805a0ca627 | server-01 | ACTIVE | -          | Running     | net-01=192.168.0.2 |
 +--------------------------------------+-----------+--------+------------+-------------+------------------+
+``` 
+Try ping from VM to gateway interface `192.168.0.1`, it should work.
+
+
+**Create external network for VM to access the Internet**
+```
+hyunsun@openstack-controller master ~/devstack
+$ neutron neutron net-create ext-net --router:external
+
+hyunsun@openstack-controller master ~/devstack
+$ neutron subnet-create --name ext-subnet ext-net 172.27.0.0/24 --disable-dhcp
+
+hyunsun@openstack-controller master ~/devstack
+$ neutron router-gateway-set router-01 ext-net
 ```
 
- 
+Check network node router namespace.
+```
+hyunsun@openstack-network master ~/devstack
+$ ip netns
+qrouter-de054fb0-c321-417e-b387-ceca46bcf317
+
+hyunsun@openstack-network master ~/devstack
+$ sudo ip netns exec qrouter-de054fb0-c321-417e-b387-ceca46bcf317 ifconfig
+lo        Link encap:Local Loopback
+          inet addr:127.0.0.1  Mask:255.0.0.0
+          inet6 addr: ::1/128 Scope:Host
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:0
+          RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)
+
+qg-ea839b6a-70 Link encap:Ethernet  HWaddr fa:16:3e:e6:3d:e1
+          inet addr:172.27.0.2  Bcast:172.27.0.255  Mask:255.255.255.0
+          inet6 addr: fe80::f816:3eff:fee6:3de1/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:16 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:0
+          RX bytes:0 (0.0 B)  TX bytes:1200 (1.2 KB)
+
+qr-93f9b08f-57 Link encap:Ethernet  HWaddr fa:16:3e:90:d2:f9
+          inet addr:192.168.0.1  Bcast:192.168.0.255  Mask:255.255.255.0
+          inet6 addr: fe80::f816:3eff:fe90:d2f9/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:14 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:24 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:0
+          RX bytes:1195 (1.1 KB)  TX bytes:2199 (2.1 KB)
+``
+
+**Set up NAT in network node if you don't have actual public IP range for external network**
+```
+# ip addr add 172.27.0.1/24 dev br-ex
+
+# iptables -A FORWARD -d 172.27.0.0/24 -j ACCEPT 
+# iptables -A FORWARD -s 172.27.0.0/24 -j ACCEPT 
+# iptables -t nat -I POSTROUTING 1 -s 172.27.0.0/24 -j MASQUERADE
+```
+
+
