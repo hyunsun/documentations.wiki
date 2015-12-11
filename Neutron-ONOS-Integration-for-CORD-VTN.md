@@ -307,7 +307,7 @@ hyunsun@openstack-controller master ~/devstack
 $ neutron net-create net-01
 
 hyunsun@openstack-controller master ~/devstack
-$ neutron subnet-create --name subnet-01 net-01 192.168.0.0/24
+$ neutron subnet-create --name subnet-01 --gateway 192.168.0.1 net-01 192.168.0.0/24
 
 hyunsun@openstack-controller master ~/devstack
 $ neutron router-create router-01
@@ -337,7 +337,8 @@ $ nova list
 Try ping from VM to gateway interface `192.168.0.1`, it should work.
 
 
-**Create external network for VM to access the Internet**
+**Create external network**
+If you have actual public network available, you have to set provider:physical_network when creating external network.
 ```
 hyunsun@openstack-controller master ~/devstack
 $ neutron neutron net-create ext-net --router:external
@@ -348,6 +349,13 @@ $ neutron subnet-create --name ext-subnet ext-net 172.27.0.0/24 --disable-dhcp
 hyunsun@openstack-controller master ~/devstack
 $ neutron router-gateway-set router-01 ext-net
 ```
+
+Since I didn't create physical network for public access, it needs the following manual process in the network node.
+```
+hyunsun@openstack-network master ~/devstack
+$ ip addr add 172.27.0.1/24 dev br-ex
+```
+
 
 Check network node router namespace.
 ```
@@ -385,13 +393,30 @@ qr-93f9b08f-57 Link encap:Ethernet  HWaddr fa:16:3e:90:d2:f9
           RX bytes:1195 (1.1 KB)  TX bytes:2199 (2.1 KB)
 ```
 
-**Set up NAT in network node if you don't have actual public IP range for external network**
+**Set up NAT in network node**
 ```
-$ ip addr add 172.27.0.1/24 dev br-ex
+hyunsun@openstack-network master ~/devstack
+$ sudo sysctl net.ipv4.ip_forward=1
+net.ipv4.ip_forward = 1
 
+hyunsun@openstack-network master ~/devstack
 $ iptables -A FORWARD -d 172.27.0.0/24 -j ACCEPT 
+
+hyunsun@openstack-network master ~/devstack
 $ iptables -A FORWARD -s 172.27.0.0/24 -j ACCEPT 
+
+hyunsun@openstack-network master ~/devstack
 $ iptables -t nat -I POSTROUTING 1 -s 172.27.0.0/24 -j MASQUERADE
 ```
 
+**Add floating IP to access VM outside of namespace**
+I don't have public IP so it is limited to access from my network node or local network if you set routes properly, but it's still handy compared to access VM through namespace.
+```
+hyunsun@openstack-network master ~/devstack
+$ neutron floatingip-create ext-net
 
+hyunsun@openstack-network master ~/devstack
+$ neutron floatingip-associate FLOATINGIP_ID PORT_ID
+```
+
+Now try to access VM with floating IP in network node.
