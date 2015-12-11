@@ -1,7 +1,7 @@
 
 ### Dev Environment
 * OpenStack controller: 1VM with 4GB RAM, runs OpenStack services
-* OpenStack compute: 2VMs with 2GB RAM, runs `nova-compute`
+* OpenStack compute: 2VMs with 4GB RAM, runs `nova-compute`
 * OpenStack network: 1VM with 1GB RAM, runs `neutron-l3-agent`
 * ONOS cluster: 3VMs with 1GB RAM
 * All machines have two networks, one with public and the other with private in a same subnet.
