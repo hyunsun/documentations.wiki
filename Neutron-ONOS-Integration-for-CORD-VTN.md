@@ -387,11 +387,11 @@ qr-93f9b08f-57 Link encap:Ethernet  HWaddr fa:16:3e:90:d2:f9
 
 **Set up NAT in network node if you don't have actual public IP range for external network**
 ```
-# ip addr add 172.27.0.1/24 dev br-ex
+$ ip addr add 172.27.0.1/24 dev br-ex
 
-# iptables -A FORWARD -d 172.27.0.0/24 -j ACCEPT 
-# iptables -A FORWARD -s 172.27.0.0/24 -j ACCEPT 
-# iptables -t nat -I POSTROUTING 1 -s 172.27.0.0/24 -j MASQUERADE
+$ iptables -A FORWARD -d 172.27.0.0/24 -j ACCEPT 
+$ iptables -A FORWARD -s 172.27.0.0/24 -j ACCEPT 
+$ iptables -t nat -I POSTROUTING 1 -s 172.27.0.0/24 -j MASQUERADE
 ```
 
 
