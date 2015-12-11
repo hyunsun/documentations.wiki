@@ -316,7 +316,7 @@ hyunsun@openstack-controller master ~/devstack
 $ neutron router-interface-add router-01 subnet-01
 ```
 
-**Create a VM.**
+**Create a VM**
 ```
 hyunsun@openstack-controller master ~/devstack
 $ nova keypair-add admin
@@ -368,6 +368,8 @@ Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
 
 
 **Set up NAT in network node**
+
+If the external network is not actually connected to the physical external netework, for VM to access the Internet, NAT is required. In my case, `eth0` interface is connected to the external.
 ```
 hyunsun@openstack-network master ~/devstack
 $ sudo sysctl net.ipv4.ip_forward=1
@@ -380,13 +382,13 @@ hyunsun@openstack-network master ~/devstack
 $ iptables -A FORWARD -s 172.27.0.0/24 -j ACCEPT 
 
 hyunsun@openstack-network master ~/devstack
-$ iptables -t nat -I POSTROUTING 1 -s 172.27.0.0/24 -j MASQUERADE
+$ iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
 ```
 
 
 **Add floating IP to access VM outside of namespace**
 
-I don't have public IP so it is limited to access from my network node or local network if you set routes properly, but it's still handy compared to access VM through namespace.
+With associating floating IP to VM, you can access the VM outside of the router's namespace.
 ```
 hyunsun@openstack-network master ~/devstack
 $ neutron floatingip-create ext-net
