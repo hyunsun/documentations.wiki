@@ -350,10 +350,19 @@ hyunsun@openstack-controller master ~/devstack
 $ neutron router-gateway-set router-01 ext-net
 ```
 
-Since I didn't create physical network for public access, it needs the following manual process in the network node.
+Since I didn't create physical network for public access, it needs the following manual process in the network node. Route to br-ex for `172.27.0.0/24` should be added as a result.
 ```
 hyunsun@openstack-network master ~/devstack
 $ ip addr add 172.27.0.1/24 dev br-ex
+
+hyunsun@openstack-network master ~/devstack
+$ netstat -rn
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
+0.0.0.0         159.203.240.1   0.0.0.0         UG        0 0          0 eth0
+10.134.0.0      0.0.0.0         255.255.0.0     U         0 0          0 eth1
+159.203.240.0   0.0.0.0         255.255.240.0   U         0 0          0 eth0
+172.27.0.0      0.0.0.0         255.255.255.0   U         0 0          0 br-ex
 ```
 
 
