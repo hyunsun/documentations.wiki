@@ -418,6 +418,12 @@ hyunsun@openstack-network master ~/devstack
 $ iptables -t nat -I POSTROUTING 1 -s 172.27.0.0/24 -j MASQUERADE
 ```
 Try ping from VM to `www.google.com`, it should work now.
+```
+ubuntu@server-02:~$ ping www.google.com
+PING www.google.com (74.125.239.48) 56(84) bytes of data.
+64 bytes from nuq04s19-in-f16.1e100.net (74.125.239.48): icmp_req=1 ttl=57 time=5.93 ms
+64 bytes from nuq04s19-in-f16.1e100.net (74.125.239.48): icmp_req=2 ttl=57 time=2.83 ms
+```
 
 **Add floating IP to access VM outside of namespace**
 I don't have public IP so it is limited to access from my network node or local network if you set routes properly, but it's still handy compared to access VM through namespace.
