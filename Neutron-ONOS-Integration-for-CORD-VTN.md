@@ -417,6 +417,7 @@ $ iptables -A FORWARD -s 172.27.0.0/24 -j ACCEPT
 hyunsun@openstack-network master ~/devstack
 $ iptables -t nat -I POSTROUTING 1 -s 172.27.0.0/24 -j MASQUERADE
 ```
+Try ping from VM to `www.google.com`, it should work now.
 
 **Add floating IP to access VM outside of namespace**
 I don't have public IP so it is limited to access from my network node or local network if you set routes properly, but it's still handy compared to access VM through namespace.
@@ -429,3 +430,11 @@ $ neutron floatingip-associate FLOATINGIP_ID PORT_ID
 ```
 
 Now try to access VM with floating IP in network node.
+```
+hyunsun@openstack-network master ~/devstack
+$ ping 172.27.0.3
+PING 172.27.0.3 (172.27.0.3) 56(84) bytes of data.
+64 bytes from 172.27.0.3: icmp_seq=1 ttl=63 time=3.70 ms
+64 bytes from 172.27.0.3: icmp_seq=2 ttl=63 time=1.36 ms
+64 bytes from 172.27.0.3: icmp_seq=3 ttl=63 time=1.21 ms
+```
