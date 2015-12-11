@@ -337,7 +337,8 @@ $ nova list
 Try ping from VM to gateway interface `192.168.0.1`, it should work.
 
 
-**Create external network**
+**Create external network and set gateway to the router**
+
 If you have actual public network available, you have to set provider:physical_network when creating external network.
 ```
 hyunsun@openstack-controller master ~/devstack
@@ -366,42 +367,6 @@ Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
 ```
 
 
-Check network node router namespace.
-```
-hyunsun@openstack-network master ~/devstack
-$ ip netns
-qrouter-de054fb0-c321-417e-b387-ceca46bcf317
-
-hyunsun@openstack-network master ~/devstack
-$ sudo ip netns exec qrouter-de054fb0-c321-417e-b387-ceca46bcf317 ifconfig
-lo        Link encap:Local Loopback
-          inet addr:127.0.0.1  Mask:255.0.0.0
-          inet6 addr: ::1/128 Scope:Host
-          UP LOOPBACK RUNNING  MTU:65536  Metric:1
-          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
-          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
-          collisions:0 txqueuelen:0
-          RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)
-
-qg-ea839b6a-70 Link encap:Ethernet  HWaddr fa:16:3e:e6:3d:e1
-          inet addr:172.27.0.2  Bcast:172.27.0.255  Mask:255.255.255.0
-          inet6 addr: fe80::f816:3eff:fee6:3de1/64 Scope:Link
-          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
-          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
-          TX packets:16 errors:0 dropped:0 overruns:0 carrier:0
-          collisions:0 txqueuelen:0
-          RX bytes:0 (0.0 B)  TX bytes:1200 (1.2 KB)
-
-qr-93f9b08f-57 Link encap:Ethernet  HWaddr fa:16:3e:90:d2:f9
-          inet addr:192.168.0.1  Bcast:192.168.0.255  Mask:255.255.255.0
-          inet6 addr: fe80::f816:3eff:fe90:d2f9/64 Scope:Link
-          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
-          RX packets:14 errors:0 dropped:0 overruns:0 frame:0
-          TX packets:24 errors:0 dropped:0 overruns:0 carrier:0
-          collisions:0 txqueuelen:0
-          RX bytes:1195 (1.1 KB)  TX bytes:2199 (2.1 KB)
-```
-
 **Set up NAT in network node**
 ```
 hyunsun@openstack-network master ~/devstack
@@ -417,15 +382,10 @@ $ iptables -A FORWARD -s 172.27.0.0/24 -j ACCEPT
 hyunsun@openstack-network master ~/devstack
 $ iptables -t nat -I POSTROUTING 1 -s 172.27.0.0/24 -j MASQUERADE
 ```
-Try ping from VM to `www.google.com`, it should work now.
-```
-ubuntu@server-02:~$ ping www.google.com
-PING www.google.com (74.125.239.48) 56(84) bytes of data.
-64 bytes from nuq04s19-in-f16.1e100.net (74.125.239.48): icmp_req=1 ttl=57 time=5.93 ms
-64 bytes from nuq04s19-in-f16.1e100.net (74.125.239.48): icmp_req=2 ttl=57 time=2.83 ms
-```
+
 
 **Add floating IP to access VM outside of namespace**
+
 I don't have public IP so it is limited to access from my network node or local network if you set routes properly, but it's still handy compared to access VM through namespace.
 ```
 hyunsun@openstack-network master ~/devstack
@@ -444,4 +404,12 @@ $ sudo ip li set mtu 1450 dev br-ex
 hyunsun@openstack-network master ~/devstack
 $ ssh -i admin.pem ubuntu@172.27.0.4
 Welcome to Ubuntu 12.04.5 LTS (GNU/Linux 3.2.0-89-virtual x86_64)
+```
+
+Try ping to the Internet inside the VM.
+```
+ubuntu@server-02:~$ ping www.google.com
+PING www.google.com (74.125.239.48) 56(84) bytes of data.
+64 bytes from nuq04s19-in-f16.1e100.net (74.125.239.48): icmp_req=1 ttl=57 time=5.93 ms
+64 bytes from nuq04s19-in-f16.1e100.net (74.125.239.48): icmp_req=2 ttl=57 time=2.83 ms
 ```
