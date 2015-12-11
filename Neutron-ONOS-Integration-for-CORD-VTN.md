@@ -383,7 +383,7 @@ qr-93f9b08f-57 Link encap:Ethernet  HWaddr fa:16:3e:90:d2:f9
           TX packets:24 errors:0 dropped:0 overruns:0 carrier:0
           collisions:0 txqueuelen:0
           RX bytes:1195 (1.1 KB)  TX bytes:2199 (2.1 KB)
-``
+```
 
 **Set up NAT in network node if you don't have actual public IP range for external network**
 ```
