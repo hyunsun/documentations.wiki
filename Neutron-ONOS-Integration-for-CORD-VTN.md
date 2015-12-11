@@ -429,12 +429,13 @@ hyunsun@openstack-network master ~/devstack
 $ neutron floatingip-associate FLOATINGIP_ID PORT_ID
 ```
 
-Now try to access VM with floating IP in network node.
+Now try to SSH VM with floating IP in network node. Before accessing VM, set MTU to 1450.
+http://docs.openstack.org/juno/config-reference/content/networking-options-plugins-ml2.html
 ```
 hyunsun@openstack-network master ~/devstack
-$ ping 172.27.0.3
-PING 172.27.0.3 (172.27.0.3) 56(84) bytes of data.
-64 bytes from 172.27.0.3: icmp_seq=1 ttl=63 time=3.70 ms
-64 bytes from 172.27.0.3: icmp_seq=2 ttl=63 time=1.36 ms
-64 bytes from 172.27.0.3: icmp_seq=3 ttl=63 time=1.21 ms
+$ sudo ip li set mtu 1450 dev br-ex
+
+hyunsun@openstack-network master ~/devstack
+$ ssh -i admin.pem ubuntu@172.27.0.4
+Welcome to Ubuntu 12.04.5 LTS (GNU/Linux 3.2.0-89-virtual x86_64)
 ```
