@@ -321,7 +321,7 @@ $ neutron router-interface-add router-01 subnet-01
 hyunsun@openstack-controller master ~/devstack
 $ nova keypair-add admin
 
-(Save the private key for use to access VM)
+(Don't forget to save the private key for use to access VM)
 
 hyunsun@openstack-controller master ~/devstack
 $ nova boot --image f04ed5f1-3784-4f80-aee0-6bf83912c4d0 --flavor 1 --nic net-id=aaaf70a4-f2b2-488e-bffe-63654f7b8a82 --key-name admin server-01
@@ -397,7 +397,7 @@ hyunsun@openstack-network master ~/devstack
 $ neutron floatingip-associate FLOATINGIP_ID PORT_ID
 ```
 
-Now try to SSH VM with floating IP in network node. Before accessing VM, set MTU to 1450.
+Now try to SSH VM with floating IP in network node with private key you have created before. Before accessing VM, set MTU to 1450.
 http://docs.openstack.org/juno/config-reference/content/networking-options-plugins-ml2.html
 ```
 hyunsun@openstack-network master ~/devstack
