@@ -260,7 +260,7 @@ After done with DevStack, `br-ex` bridge would be created.
 }
 ```
 **Make sure to activate onos-app-cordvtn**
-**Once ONOS is stabilized, push 'network-cfg.json' to the system through REST API"**
+**Start ONOS with 'network-cfg.json' in your environment or push 'network-cfg.json' to the system through REST API"**
 ```
 curl --user onos:rocks -X POST -H "Content-Type: application/json" http://onos-01:8181/onos/v1/network/configuration/ -d @network-cfg.json
 ```
