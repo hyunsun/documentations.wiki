@@ -123,11 +123,13 @@ SCREEN_LOGDIR=/opt/stack/logs/screen
 # Images
 IMAGE_URLS="http://cloud-images.ubuntu.com/releases/precise/release/ubuntu-12.04-server-cloudimg-amd64.tar.gz"
 
-LIBVIRT_TYPE=qemu
+LIBVIRT_TYPE=kvm
 
 # Services
 ENABLED_SERVICES=n-cpu,neutron
 ```
+
+If your compute node is VM, try http://docs.openstack.org/developer/devstack/guides/devstack-with-nested-kvm.html this first or set `LIBVIRT_TYPE=qemu`. Nested KVM is much faster than `qemu`, if possible.
 
 **Set ovsdb listening mode so that ONOS can have a control of it**
 
