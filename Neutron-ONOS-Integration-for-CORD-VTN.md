@@ -24,7 +24,7 @@ $ sudo python setup.py install
 # Configuration options for ONOS ML2 Mechanism driver
 [ml2_onos]
 # (StrOpt) ONOS ReST interface URL. This is a mandatory field.
-url_path = http://onos.instance.ip.addr:8181/onos/vtn
+url_path = http://onos.instance.ip.addr:8181/onos/openstackswitching
 # (StrOpt) Username for authentication. This is a mandatory field.
 username = onos
 # (StrOpt) Password for authentication. This is a mandatory field.
