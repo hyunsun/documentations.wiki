@@ -16,7 +16,7 @@ https://github.com/hyunsun/nova/commit/1cef20bed1096a11f4a5d5a24168243f6e7a41bf
 
 **2. Launch VM with post script**
 
-Since you can't access VM through SSH with SSH key, you have to set admin password of the VM anyhow to login to. You can set the password with cloud init. Just put the following lines as a post script when you launch a VM.
+Since you can't access VM through SSH with SSH key, you have to set admin password of the VM anyhow to login to. You can set the password with cloud init. Just put the following lines to post script when you launch a VM.
 
 ```
 #cloud-config
