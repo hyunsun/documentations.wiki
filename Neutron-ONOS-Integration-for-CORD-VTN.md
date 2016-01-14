@@ -22,7 +22,7 @@ $ sudo python setup.py install
 **Set ONOS access information in `networking-onos/etc/conf_onos.ini` file.**
 ```ini
 # Configuration options for ONOS ML2 Mechanism driver
-[ml2_onos]
+[onos]
 # (StrOpt) ONOS ReST interface URL. This is a mandatory field.
 url_path = http://onos.instance.ip.addr:8181/onos/openstackswitching
 # (StrOpt) Username for authentication. This is a mandatory field.
