@@ -1,3 +1,6 @@
+This document is outdated.
+See https://wiki.onosproject.org/display/ONOS/CORD+VTN
+
 
 ### Dev Environment
 * OpenStack controller: 1VM with 4GB RAM, runs OpenStack services
