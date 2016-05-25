@@ -60,3 +60,16 @@ PING 172.18.0.1 (172.18.0.1) 56(84) bytes of data.
 64 bytes from 172.18.0.1: icmp_seq=1 ttl=64 time=0.561 ms
 64 bytes from 172.18.0.1: icmp_seq=2 ttl=64 time=0.075 ms
 ```
+
+## Step 4
+Now you can also access to the Quagga from the compute host with `telnet [container IP] 2601`.
+```
+hyunsun@compute-01 master ~/docker-quagga
+$ telnet 172.18.0.1 2601
+Trying 172.18.0.1...
+Connected to 172.18.0.1.
+Escape character is '^]'.
+
+Hello, this is Quagga (version 0.99.22.4).
+Copyright 1996-2005 Kunihiro Ishiguro, et al.
+```
