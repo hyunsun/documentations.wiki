@@ -39,7 +39,7 @@ Modify BGP configuration as you want in `docker-quagga/volumes/quagga/bgpd.conf.
 Run `run.sh` to create a quagga container. The IP address of the container must be the range you picked. And the container IP addresses should be unique also.
 ```
 hyunsun@router master ~/docker-quagga
-$ ./run.sh router-compute-01 172.18.0.1/24
+$ ./run.sh router 172.18.0.1/24
 4a3dfae4e0179820698074fc2b38d101f29cb6cd60153b052017ac4dd32a627e
 
 hyunsun@router master ~/docker-quagga
