@@ -1,15 +1,15 @@
-# Prerequisite
+## # Prerequisite
 * Multiple compute hosts with network connectivity
 * Docker (1.11.1) and Open vSwitch(2.3.2) installed in the compute hosts
 
-# Step 1
+## Step 1
 Clone Docker file.
 ```
 $ git clone https://github.com/hyunsun/docker-quagga
 $ cd docker-quagga
 ```
 
-# Step 2
+## Step 2
 Create a OVS bridge in all compute hosts and make a tunnel between them. If the compute hosts are in the same broadcast domain, you can simply add the physical interface to the OVS bridge.
 ```
 $ sudo ovs-vsctl add-br br-ex
@@ -27,7 +27,7 @@ $ sudo ip addr add 172.18.0.253/24 dev br-ex
 ```
 Now compute-01 and compute-02 in this example should be able to ping to each other withe the assigned IP address.
 
-# Step 3
+## Step 3
 Modify BGP configuration as you want in `volumes/quagga/bgpd.conf.sample` but don't touch `container-ip`, `run.sh` script will replace it to the container IP address.
 Run `run.sh` to create a quagga container. The IP address of the container must be the range you picked. And the container IP addresses should be unique also.
 ```
