@@ -6,6 +6,7 @@ Here, it describes how to make the gateway node in the previous to also act as a
 
 ## Step 1
 Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onosproject.org/display/ONOS/vRouter). Here's very simple example.
+The device with DPID `of:00000000000000b1` is the br-ex of the gateway node.
 
 ```
 {
