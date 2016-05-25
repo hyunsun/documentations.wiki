@@ -1,4 +1,4 @@
-## # Prerequisite
+## Prerequisite
 * Multiple compute hosts with network connectivity
 * Docker (1.11.1) and Open vSwitch(2.3.2) installed in the compute hosts
 
