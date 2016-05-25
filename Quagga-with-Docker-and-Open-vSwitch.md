@@ -64,18 +64,18 @@ PING 172.18.0.1 (172.18.0.1) 56(84) bytes of data.
 ## Step 4
 Now you can also access to the Quagga from the compute host with `telnet [container IP] 2601`.
 ```
-hyunsun@compute-01 master ~/docker-quagga
-$ telnet 172.18.0.1 2601
-Trying 172.18.0.1...
-Connected to 172.18.0.1.
+hyunsun@compute-02 master ~/docker-quagga
+$ telnet 172.18.0.2 2601
+Trying 172.18.0.2...
+Connected to 172.18.0.2.
 Escape character is '^]'.
 
 Hello, this is Quagga (version 0.99.22.4).
 Copyright 1996-2005 Kunihiro Ishiguro, et al.
 
 Password:
-router-compute-01>
-router-compute-01> show ip route
+router-compute-02>
+router-compute-02> show ip route
 Codes: K - kernel route, C - connected, S - static, R - RIP,
        O - OSPF, I - IS-IS, B - BGP, A - Babel,
        > - selected route, * - FIB route
