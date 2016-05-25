@@ -3,7 +3,7 @@
 * Docker (1.11.1) and Open vSwitch(2.3.2) installed in the compute hosts
 
 ## Step 1
-Clone Docker file and build image.
+Clone Docker file and build image in each node.
 ```
 $ git clone https://github.com/hyunsun/docker-quagga
 $ cd docker-quagga
