@@ -26,7 +26,7 @@ hyunsun@compute-02 master ~/docker-quagga
 $ sudo ip addr add 172.18.0.253/24 dev br-ex
 
 hyunsun@compute-01 master ~/docker-quagga
-$ ping 172.18.0.254
+$ ping 172.18.0.253
 PING 172.18.0.253 (172.18.0.253) 56(84) bytes of data.
 64 bytes from 172.18.0.253: icmp_seq=1 ttl=64 time=1.92 ms
 64 bytes from 172.18.0.253: icmp_seq=2 ttl=64 time=0.733 ms
