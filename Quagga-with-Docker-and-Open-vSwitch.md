@@ -34,7 +34,7 @@ PING 172.18.0.253 (172.18.0.253) 56(84) bytes of data.
 Now compute-01 and compute-02 in this example should be able to ping to each other withe the assigned IP address.
 
 ## Step 3
-Modify BGP configuration as you want in `volumes/quagga/bgpd.conf.sample` but don't touch `container-ip`, `run.sh` script will replace it to the container IP address.
+Modify BGP configuration as you want in `volumes/quagga/bgpd.conf.sample`.
 Run `run.sh` to create a quagga container. The IP address of the container must be the range you picked. And the container IP addresses should be unique also.
 ```
 hyunsun@compute-01 master ~/docker-quagga
@@ -72,4 +72,15 @@ Escape character is '^]'.
 
 Hello, this is Quagga (version 0.99.22.4).
 Copyright 1996-2005 Kunihiro Ishiguro, et al.
+
+Password:
+router-compute-01>
+router-compute-01> show ip route
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, A - Babel,
+       > - selected route, * - FIB route
+
+B>* 10.0.0.0/24 [20/0] via 172.18.0.1, eth0, 00:00:32
+C>* 127.0.0.0/8 is directly connected, lo
+C>* 172.18.0.0/24 is directly connected, eth0
 ```
