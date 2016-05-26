@@ -73,7 +73,7 @@ The device with DPID `of:00000000000000b1` is the br-ex of the gateway node.
             "interfaces" : [
                 {
                     "name" : "b1-1",
-                    "ips"  : [ "172.18.0.100/24" ],
+                    "ips"  : [ "172.18.0.101/24" ],
                     "mac"  : "26:0e:28:e0:06:df"
                 }
             ]
