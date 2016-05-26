@@ -2,7 +2,9 @@
 * https://github.com/hyunsun/documentations/wiki/Quagga-with-Docker-and-Open-vSwitch
 * ONOS cluster installed and running
 
-Here, it describes how to make the gateway node in the previous to also act as a router with ONOS and vRouter.
+This post describes how to make the gateway node in the previous to also act as a router with ONOS and vRouter.
+Here's an overall picture of the test.
+![](https://wiki.onosproject.org/download/attachments/10551354/Screen%20Shot%202016-05-26%20at%202.00.48%20PM.png?version=1&modificationDate=1464296613236&api=v2)
 
 ## Step 0
 Remove the quagga container running in the gateway node, if there is.
