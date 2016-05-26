@@ -73,7 +73,7 @@ The device with DPID `of:00000000000000b1` is the br-ex of the gateway node.
             "interfaces" : [
                 {
                     "name" : "b1-1",
-                    "ips"  : [ "172.18.0.1/24" ],
+                    "ips"  : [ "172.18.0.100/24" ],
                     "mac"  : "26:0e:28:e0:06:df"
                 }
             ]
@@ -82,5 +82,11 @@ The device with DPID `of:00000000000000b1` is the br-ex of the gateway node.
 }
 ```
 
-## Step 2
+## Step 5
 Run ONOS, activate vRouter App and push the config.
+
+## Step 6
+Set the controller of the `br-router` to ONOS.
+```
+sudo ovs-vsctl set-controller br-router tcp:10.203.255.221:6653
+```
