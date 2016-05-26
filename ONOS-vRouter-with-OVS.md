@@ -4,7 +4,47 @@
 
 Here, it describes how to make the gateway node in the previous to also act as a router with ONOS and vRouter.
 
+## Step 0
+Remove the quagga container running in the gateway node, if there is.
+
 ## Step 1
+Create a new bridge `br-router`, which will be controlled by ONOS and vRouter application.
+```
+sudo ovs-vsctl set bridge br-router other-config:datapath-id=00000000000000b1
+sudo ovs-vsctl set-fail-mode br-router secure
+sudo ovs-vsctl set bridge br-router protocols=OpenFlow13
+```
+
+## Step 2
+Create a patch link between `br-ex` and `br-router`.
+```
+sudo ip link add veth0 type veth peer name veth1
+sudo ovs-vsctl add-port br-router veth0
+sudo ovs-vsctl add-port br-ex veth1
+```
+
+## Step 3
+Create a quagga container with the following command. It creates a container with two interfaces, one connected to `br-ex` and the other connected to the `br-router`. IP address of `br-ex` should be specified first.
+```
+hyunsun@gateway master ~/docker-quagga
+$ ./run.sh router-gateway 172.18.0.101/24 192.168.0.101/24
+```
+Connect to the quagga you just brought up and check the routes.
+```
+router-gateway> sh ip route
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, A - Babel,
+       > - selected route, * - FIB route
+
+O>* 0.0.0.0/0 [110/10] via 172.18.0.100, eth0, 00:01:31
+C>* 127.0.0.0/8 is directly connected, lo
+O   172.18.0.0/24 [110/10] is directly connected, eth0, 00:01:49
+C>* 172.18.0.0/24 is directly connected, eth0
+O   192.168.0.0/24 [110/10] is directly connected, eth1, 00:01:49
+C>* 192.168.0.0/24 is directly connected, eth1
+```
+
+## Step 4
 Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onosproject.org/display/ONOS/vRouter). Here's very simple example.
 The device with DPID `of:00000000000000b1` is the br-ex of the gateway node.
 
@@ -42,12 +82,3 @@ The device with DPID `of:00000000000000b1` is the br-ex of the gateway node.
 
 ## Step 2
 Run ONOS, activate vRouter App and push the config.
-
-## Step 3
-Additional bridge configurations in the gateway node.
-```
-sudo ovs-vsctl set bridge br-ex other-config:datapath-id=00000000000000b1
-sudo ovs-vsctl set-fail-mode br-ex secure
-sudo ovs-vsctl set bridge br-ex protocols=OpenFlow13
-sudo ovs-vsctl set-controller br-ex tcp:192.203.255.221:6653
-```
