@@ -39,7 +39,7 @@ Modify BGP configuration as you want in `docker-quagga/volumes/quagga/ospfd.conf
 Run `run.sh` to create a quagga container. The IP address of the container must be the range you picked. And the container IP addresses should be unique also.
 ```
 hyunsun@router master ~/docker-quagga
-$ ./run.sh router 172.18.0.3/24
+$ ./run.sh router 172.18.0.100/24
 4a3dfae4e0179820698074fc2b38d101f29cb6cd60153b052017ac4dd32a627e
 
 hyunsun@router master ~/docker-quagga
@@ -48,7 +48,7 @@ CONTAINER ID        IMAGE               COMMAND                  CREATED        
 6690e272334e        quagga              "/usr/bin/supervisord"   2 minutes ago       Up About a minute                       router
 
 hyunsun@gateway master ~/docker-quagga
-$ ./run.sh gateway 172.18.0.2/24
+$ ./run.sh gateway 172.18.0.101/24
 6690e272334e197da19da27205fbff449f60ddf1c75dec0e4efd44cf2bb67d41
 ```
 
@@ -56,19 +56,19 @@ Attach to the container and check if the containers can ping to each other.
 ```
 hyunsun@gateway master ~/docker-quagga
 $ sudo docker exec -i -t router /bin/bash
-root@gateway:/# ping 172.18.0.3
-PING 172.18.0.3 (172.18.0.3) 56(84) bytes of data.
-64 bytes from 172.18.0.3: icmp_seq=1 ttl=64 time=0.561 ms
-64 bytes from 172.18.0.3: icmp_seq=2 ttl=64 time=0.075 ms
+root@gateway:/# ping 172.18.0.100
+PING 172.18.0.100 (172.18.0.100) 56(84) bytes of data.
+64 bytes from 172.18.0.100: icmp_seq=1 ttl=64 time=0.561 ms
+64 bytes from 172.18.0.100: icmp_seq=2 ttl=64 time=0.075 ms
 ```
 
 ## Step 4
 Now you can also access to the Quagga from the compute host with `telnet [container IP] 2601`.
 ```
 hyunsun@gateway master ~/docker-quagga
-$ telnet 172.18.0.2 2601
-Trying 172.18.0.2...
-Connected to 172.18.0.2.
+$ telnet 172.18.0.101 2601
+Trying 172.18.0.101...
+Connected to 172.18.0.101.
 Escape character is '^]'.
 
 Hello, this is Quagga (version 0.99.22.4).
@@ -81,7 +81,7 @@ Codes: K - kernel route, C - connected, S - static, R - RIP,
        O - OSPF, I - IS-IS, B - BGP, A - Babel,
        > - selected route, * - FIB route
 
-O>* 0.0.0.0/0 [110/10] via 172.18.0.3, eth0, 00:00:02
+O>* 0.0.0.0/0 [110/10] via 172.18.0.100, eth0, 00:00:02
 C>* 127.0.0.0/8 is directly connected, lo
 O   172.18.0.0/24 [110/10] is directly connected, eth0, 00:17:48
 C>* 172.18.0.0/24 is directly connected, eth0
