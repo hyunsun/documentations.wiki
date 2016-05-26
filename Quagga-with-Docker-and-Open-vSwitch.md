@@ -35,11 +35,11 @@ PING 172.18.0.253 (172.18.0.253) 56(84) bytes of data.
 Now the router and the gateway in this example should be able to ping to each other withe the assigned IP address.
 
 ## Step 3
-Modify BGP configuration as you want in `docker-quagga/volumes/quagga/bgpd.conf.sample`.
+Modify BGP configuration as you want in `docker-quagga/volumes/quagga/ospfd.conf.sample`.
 Run `run.sh` to create a quagga container. The IP address of the container must be the range you picked. And the container IP addresses should be unique also.
 ```
 hyunsun@router master ~/docker-quagga
-$ ./run.sh router 172.18.0.1/24
+$ ./run.sh router 172.18.0.3/24
 4a3dfae4e0179820698074fc2b38d101f29cb6cd60153b052017ac4dd32a627e
 
 hyunsun@router master ~/docker-quagga
@@ -56,10 +56,10 @@ Attach to the container and check if the containers can ping to each other.
 ```
 hyunsun@gateway master ~/docker-quagga
 $ sudo docker exec -i -t router /bin/bash
-root@gateway:/# ping 172.18.0.1
-PING 172.18.0.1 (172.18.0.1) 56(84) bytes of data.
-64 bytes from 172.18.0.1: icmp_seq=1 ttl=64 time=0.561 ms
-64 bytes from 172.18.0.1: icmp_seq=2 ttl=64 time=0.075 ms
+root@gateway:/# ping 172.18.0.3
+PING 172.18.0.3 (172.18.0.3) 56(84) bytes of data.
+64 bytes from 172.18.0.3: icmp_seq=1 ttl=64 time=0.561 ms
+64 bytes from 172.18.0.3: icmp_seq=2 ttl=64 time=0.075 ms
 ```
 
 ## Step 4
@@ -75,13 +75,14 @@ Hello, this is Quagga (version 0.99.22.4).
 Copyright 1996-2005 Kunihiro Ishiguro, et al.
 
 Password:
-router-compute-02>
-router-compute-02> show ip route
+router-gateway>
+router-gateway> show ip route
 Codes: K - kernel route, C - connected, S - static, R - RIP,
        O - OSPF, I - IS-IS, B - BGP, A - Babel,
        > - selected route, * - FIB route
 
-B>* 0.0.0.0/0 [20/0] via 172.18.0.1, eth0, 00:00:02
+O>* 0.0.0.0/0 [110/10] via 172.18.0.3, eth0, 00:00:02
 C>* 127.0.0.0/8 is directly connected, lo
+O   172.18.0.0/24 [110/10] is directly connected, eth0, 00:17:48
 C>* 172.18.0.0/24 is directly connected, eth0
 ```
