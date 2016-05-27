@@ -59,7 +59,7 @@ Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onos
                 {
                     "name" : "b1-1",
                     "ips"  : [ "172.18.0.101/24" ],
-                    "mac"  : "26:0e:28:e0:06:df"
+                    "mac"  : "00:00:00:00:00:11"
                 }
             ]
         }
