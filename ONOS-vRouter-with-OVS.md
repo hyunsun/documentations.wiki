@@ -82,4 +82,9 @@ Connect to ONOS, you should be able to see FPM connection and routes.
 ```
 onos> fpm-connections
 10.55.25.244:44055 connected since 5m ago
+onos> routes
+Table: ipv4
+   Network            Next Hop
+   0.0.0.0/0          172.18.0.100
+   Total: 1
 ```
