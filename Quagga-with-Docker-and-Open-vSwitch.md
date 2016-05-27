@@ -52,10 +52,15 @@ $ ./run.sh gateway 172.18.0.101/24
 6690e272334e197da19da27205fbff449f60ddf1c75dec0e4efd44cf2bb67d41
 ```
 
-Attach to the container and check if the containers can ping to each other. 
+The script creates container with two interfaces, one is attached to the `docker0` and the other is to `br-ex`. 
+But the pipework works weird with the assigning IP to the second NIC, it assigns the `eth1` address to the `eth0` also. So we need to manually remove the duplicate IP from `eth0`.
 ```
-hyunsun@gateway master ~/docker-quagga
 $ sudo docker exec -i -t router /bin/bash
+root@router:/# ip addr del 172.18.0.100/24 dev eth0
+```
+
+Check if the containers can ping to each other. 
+```
 root@gateway:/# ping 172.18.0.100
 PING 172.18.0.100 (172.18.0.100) 56(84) bytes of data.
 64 bytes from 172.18.0.100: icmp_seq=1 ttl=64 time=0.561 ms
