@@ -4,7 +4,7 @@
 
 This post describes how to make the gateway node in the previous to also act as a router with ONOS and vRouter.
 Here's an overall picture of the test. 
-![](https://wiki.onosproject.org/download/attachments/10551354/Screen%20Shot%202016-05-26%20at%202.38.33%20PM.png?version=1&modificationDate=1464298735898&api=v2)
+![](https://wiki.onosproject.org/download/attachments/10551354/Screen%20Shot%202016-05-26%20at%205.31.53%20PM.png?version=1&modificationDate=1464309164306&api=v2)
 
 ## Step 0
 Remove the quagga container running in the gateway node, if there is.
