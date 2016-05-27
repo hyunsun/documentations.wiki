@@ -86,7 +86,9 @@ Codes: K - kernel route, C - connected, S - static, R - RIP,
        O - OSPF, I - IS-IS, B - BGP, A - Babel,
        > - selected route, * - FIB route
 
-B>* 0.0.0.0/0 [20/0] via 172.18.0.100, eth0, 00:00:02
+B   0.0.0.0/0 [20/0] via 172.18.0.100, eth1, 00:01:59
+K>* 0.0.0.0/0 via 172.17.0.1, eth0
 C>* 127.0.0.0/8 is directly connected, lo
-C>* 172.18.0.0/24 is directly connected, eth0
+C>* 172.17.0.0/16 is directly connected, eth0
+C>* 172.18.0.0/24 is directly connected, eth1
 ```
