@@ -7,7 +7,7 @@ Clone Docker file and build image in each node.
 ```
 $ git clone https://github.com/hyunsun/docker-quagga
 $ cd docker-quagga
-$ sudo docker build -t quagga .
+$ sudo docker build -t quagga-fpm .
 ```
 
 ## Step 2
