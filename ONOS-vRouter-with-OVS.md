@@ -31,6 +31,7 @@ Create a quagga container with the following command. It creates a container and
 hyunsun@gateway master ~/docker-quagga
 $ ./run.sh router-gateway 172.18.0.101/24 br-router
 ```
+Login to the controller and remove the duplicate IP from `eth0`.
 
 ## Step 4
 Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onosproject.org/display/ONOS/vRouter). Here's very simple example.
@@ -74,4 +75,11 @@ Run ONOS, activate vRouter App and push the config.
 Set the controller of the `br-router` to ONOS.
 ```
 sudo ovs-vsctl set-controller br-router tcp:10.203.255.221:6653
+```
+
+## Step 7
+Connect to ONOS, you should be able to see FPM connection and routes.
+```
+onos> fpm-connections
+10.55.25.244:44055 connected since 5m ago
 ```
