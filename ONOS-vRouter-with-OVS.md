@@ -78,7 +78,7 @@ sudo ovs-vsctl set-controller br-router tcp:10.203.255.221:6653
 ```
 
 ## Step 7
-Connect to ONOS, you should be able to see FPM connection and routes.
+Connect to ONOS, you should be able to see FPM connection and routes. Note that FPM only works for the routes added by Quagga. Any duplicate routes added by kernel should be removed if you want to see it from ONOS routes.
 ```
 onos> fpm-connections
 10.55.25.244:44055 connected since 5m ago
