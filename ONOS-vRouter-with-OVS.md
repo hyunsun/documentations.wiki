@@ -39,7 +39,7 @@ sudo ~/docker-quagga/pipework br-router -i eth1 -l quagga gateway 172.18.0.101/2
 Login to the controller and remove the duplicate IP from `eth0`.
 
 ## Step 5
-Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onosproject.org/display/ONOS/vRouter). Here's very simple example.
+Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onosproject.org/display/ONOS/vRouter) for the configuration details. Here's very simple example.
 
 ```
 {
