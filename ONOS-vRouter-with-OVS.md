@@ -38,7 +38,7 @@ sudo ~/docker-quagga/pipework br-router -i eth1 -l quagga gateway 172.18.0.101/2
 ```
 Login to the controller and remove the duplicate IP from `eth0`.
 
-## Step 4
+## Step 5
 Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onosproject.org/display/ONOS/vRouter). Here's very simple example.
 
 ```
@@ -73,16 +73,16 @@ Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onos
 }
 ```
 
-## Step 5
+## Step 6
 Run ONOS, activate vRouter App and push the config.
 
-## Step 6
+## Step 7
 Set the controller of the `br-router` to ONOS.
 ```
 sudo ovs-vsctl set-controller br-router tcp:10.203.255.221:6653
 ```
 
-## Step 7
+## Step 8
 Connect to ONOS, you should be able to see FPM connection and routes. Note that FPM only works for the routes added by Quagga. Any duplicate routes added by kernel should be removed if you want to see it from ONOS routes.
 ```
 onos> fpm-connections
