@@ -28,15 +28,18 @@ sudo ovs-vsctl add-port br-ex veth1
 ```
 
 ## Step 3
+Open `volumes/quagga/zebra.conf.sample` and enable `fpm connection`. You should replace the IP address to point to your ONOS.
+
+## Step 4
 Create a quagga container with the following command. It creates a container and connects it to the `br-router`.
 ```
 hyunsun@gateway master ~/docker-quagga
 $ ./run.sh router-gateway 172.18.0.101/24 br-router
 ```
-Or you can manually create the container and configure the `eth1` interface as you want, which is to be connected to the `br-router`.
+Or you can manually create the container and configure `eth1` interface as you want, which is to be connected to the `br-router`.
 ```
 sudo docker run --privileged --name [CONTAINER_HOSTNAME] --hostname [CONTAINER_HOSTNAME] -d -v ~/docker-quagga/volumes/quagga:/usr/etc quagga-fpm
-sudo ~/docker-quagga/pipework br-router -i eth1 -l quagga [CONTAINER_HOSTNAM] 172.18.0.101 00:00:00:00:00:11
+sudo ~/docker-quagga/pipework br-router -i eth1 -l quagga [CONTAINER_HOSTNAM] 172.18.0.101/24 00:00:00:00:00:11
 ```
 Login to the controller and remove the duplicate IP from `eth0`.
 
