@@ -28,7 +28,7 @@ sudo ovs-vsctl add-port br-ex veth1
 ```
 
 ## Step 3
-Create `volumes/quagga/zebra.conf` from `volumes/quagga/zebra.conf.sample`. You should enable `fpm connection` and replace the IP address to point to your ONOS. Create `volumes/quagga/bgpd.conf` as you want.
+Create `volumes/quagga/zebra.conf` from `volumes/quagga/zebra.conf.sample`. You should enable `fpm connection` and replace the IP address to point to your ONOS. Create `volumes/quagga/bgpd.conf` also as you want.
 
 ## Step 4
 Create a quagga container with the following command. You can choose any IP or MAC address as you want.
