@@ -21,6 +21,8 @@ sudo ovs-vsctl set bridge br-router protocols=OpenFlow13
 Create a patch link between `br-ex` and `br-router`.
 ```
 sudo ip link add veth0 type veth peer name veth1
+sudo ip link set veth0 up
+sudo ip link set veth1 up
 sudo ovs-vsctl add-port br-router veth0
 sudo ovs-vsctl add-port br-ex veth1
 ```
