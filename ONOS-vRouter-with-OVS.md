@@ -98,7 +98,7 @@ Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
 172.18.0.0      0.0.0.0         255.255.255.0   U         0 0          0 eth1
 
 root@gateway:/# route add -host 10.203.255.221 gw 172.17.0.1
-root@gateway:/# route del -net 0.0.0.0 gw 172.17.0.1
+root@gateway:/# route del default gw 172.17.0.1
 root@gateway:/# netstat -rn
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
