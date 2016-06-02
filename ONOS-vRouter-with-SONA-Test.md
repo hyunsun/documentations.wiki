@@ -99,7 +99,7 @@ $ sudo ovs-vsctl show
 ## Step 3
 Now create a dummy container, connect it to `br-int` and assign an IP address of `192.168.0.0/24` range.
 ```
-sudo docker run --name ubuntu --net='none' -i -t ubuntu:14.04 /bin/bash
+sudo docker run --privileged --name ubuntu --net='none' -i -t ubuntu:14.04 /bin/bash
 sudo ./pipework br-int -i eth0 ubuntu 192.168.0.3/24
 
 sudo docker exec -i -t ubuntu /bin/bash
