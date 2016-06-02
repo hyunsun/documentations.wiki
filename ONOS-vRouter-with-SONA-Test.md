@@ -192,7 +192,7 @@ Add the `veth3` port information to vRouter network config. It is added with IP 
         }
     }
 ```
-Now push the new config to ONOS. Currently, vRouter does not listen to the network config update. So you should restart vRouter application after pushing the new config.
+Now push the new config to ONOS. Currently, one of the vRouter module does not listen to the network config update. So you need to restart vRouter application this time after pushing the new config.
 ```bash
 onos-netcfg $OC1 ~/vrouter.json
 onos> app deactivate org.onosproject.vrouter
