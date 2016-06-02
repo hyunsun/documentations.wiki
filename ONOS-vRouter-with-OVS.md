@@ -81,7 +81,28 @@ sudo ovs-vsctl set-controller br-router tcp:10.203.255.221:6653
 ```
 
 ## Step 8
-Connect to ONOS, you should be able to see FPM connection and routes. Note that FPM only works for the routes added by Quagga. Any duplicate routes added by kernel should be removed if you want to see them from ONOS routes.
+Connect to ONOS, you should be able to see FPM connection and routes. Note that FPM only works for the routes added by Quagga. Any duplicate routes added by Kernel should be removed if you want to see them from ONOS routes. In this example, my router node adverts default route(0.0.0.0) and Kernel has its own default route. So, I had to login to the container and remove the default route added by Kernel. But in this case, you should add static route to ONOS machine(`10.203.255.221` in this example) for FPM connection.
+```
+$ sudo docker exec -i -t router-compute-01 /bin/bash
+root@gateway:/# netstat -rn
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
+0.0.0.0         172.17.0.1      0.0.0.0         UG        0 0          0 eth0
+172.17.0.0      0.0.0.0         255.255.0.0     U         0 0          0 eth0
+172.18.0.0      0.0.0.0         255.255.255.0   U         0 0          0 eth1
+
+root@gateway:/# route add -host 10.203.255.221 gw 172.17.0.1
+root@gateway:/# route del -net 0.0.0.0 gw 172.17.0.1
+root@gateway:/# netstat -rn
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
+0.0.0.0         172.18.0.100    0.0.0.0         UG        0 0          0 eth1
+10.203.255.221  172.17.0.1      255.255.255.255 UGH       0 0          0 eth0
+172.17.0.0      0.0.0.0         255.255.0.0     U         0 0          0 eth0
+172.18.0.0      0.0.0.0         255.255.255.0   U         0 0          0 eth1
+```
+
+Now check fpm connections and routes from ONOS.
 ```
 onos> fpm-connections
 10.55.25.244:44055 connected since 5m ago
