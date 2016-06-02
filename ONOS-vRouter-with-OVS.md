@@ -73,10 +73,9 @@ Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onos
 ```
 
 ## Step 6
-Run ONOS, push the network config to ONOS and activate vRouter app.
+Run ONOS, push the network config to ONOS and activate vRouter app. It is important to register the network config first and then activate vRouter application.
 ```bash
 $ onos-netcfg $OC1 ~/vrouter.json
-
 onos> app activate org.onosproject.vrouter
 ```
 
