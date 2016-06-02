@@ -232,7 +232,7 @@ rtt min/avg/max/mdev = 0.084/0.228/0.481/0.179 ms
 ```
 
 ## Step 6
-Add default gateway to dummy container and try access the Internet.
+Add default gateway to dummy container.
 ```bash
 $ sudo docker exec -i -t ubuntu /bin/bash
 root@a6e19ac72175:/# route add default gw 192.168.0.101
@@ -241,4 +241,35 @@ Kernel IP routing table
 Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
 0.0.0.0         192.168.0.101   0.0.0.0         UG        0 0          0 eth0
 192.168.0.0     0.0.0.0         255.255.255.0   U         0 0          0 eth0
+```
+
+Try ping to any external IP address.
+```bash
+root@a6e19ac72175:/# ping 159.203.255.221
+PING 159.203.255.221 (159.203.255.221) 56(84) bytes of data.
+```
+
+And `tcpdump` from router node.
+```bash
+root@router master ~/docker-quagga
+# tcpdump -i quagga icmp
+tcpdump: WARNING: quagga: no IPv4 address assigned
+tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+listening on quagga, link-type EN10MB (Ethernet), capture size 65535 bytes
+19:38:54.485690 IP 192.168.0.3 > 159.203.255.221: ICMP echo request, id 164, seq 793, length 64
+19:38:55.493541 IP 192.168.0.3 > 159.203.255.221: ICMP echo request, id 164, seq 794, length 64
+19:39:10.695724 IP 192.168.0.3 > 159.203.255.221: ICMP echo request, id 166, seq 1, length 64
+19:39:11.701533 IP 192.168.0.3 > 159.203.255.221: ICMP echo request, id 166, seq 2, length 64
+```
+
+## Problem
+The problem is the router node Quagga has routing back to `192.168.0.0/24` but it does not send reply.
+```bash
+root@router-ex:/# netstat -rn
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
+0.0.0.0         172.17.0.1      0.0.0.0         UG        0 0          0 eth0
+172.17.0.0      0.0.0.0         255.255.0.0     U         0 0          0 eth0
+172.18.0.0      0.0.0.0         255.255.255.0   U         0 0          0 eth1
+192.168.0.0     172.18.0.101    255.255.255.0   UG        0 0          0 eth1
 ```
