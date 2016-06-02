@@ -197,7 +197,23 @@ Now push the new config to ONOS. You should be able to ping between `192.168.0.3
 $ sudo docker exec -i -t ubuntu /bin/bash
 root@a6e19ac72175:/# ping 192.168.0.101
 PING 192.168.0.101 (192.168.0.101) 56(84) bytes of data.
-64 bytes from 192.168.0.101: icmp_seq=1 ttl=64 time=0.498 ms
-64 bytes from 192.168.0.101: icmp_seq=2 ttl=64 time=0.277 ms
-64 bytes from 192.168.0.101: icmp_seq=3 ttl=64 time=0.100 ms
+64 bytes from 192.168.0.101: icmp_seq=1 ttl=64 time=0.481 ms
+64 bytes from 192.168.0.101: icmp_seq=2 ttl=64 time=0.084 ms
+64 bytes from 192.168.0.101: icmp_seq=3 ttl=64 time=0.119 ms
+
+--- 192.168.0.101 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 1998ms
+rtt min/avg/max/mdev = 0.084/0.228/0.481/0.179 ms
+```
+
+## Step 5
+Add default gateway to dummy container and try access the Internet.
+```bash
+$ sudo docker exec -i -t ubuntu /bin/bash
+root@a6e19ac72175:/# route add default gw 192.168.0.101
+root@a6e19ac72175:/# netstat -rn
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
+0.0.0.0         192.168.0.101   0.0.0.0         UG        0 0          0 eth0
+192.168.0.0     0.0.0.0         255.255.255.0   U         0 0          0 eth0
 ```
