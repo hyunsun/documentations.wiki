@@ -72,7 +72,7 @@ Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onos
 ```
 
 ## Step 6
-Run ONOS, activate vRouter App and push the config.
+Run ONOS, activate push the config and activate vRouter app.
 
 ## Step 7
 Set the controller of the `br-router` to ONOS.
