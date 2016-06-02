@@ -192,7 +192,32 @@ Add the `veth3` port information to vRouter network config. It is added with IP 
         }
     }
 ```
-Now push the new config to ONOS. You should be able to ping between `192.168.0.3` and `192.168.0.101`.
+Now push the new config to ONOS. Currently, vRouter does not listen to the network config update. So you should restart vRouter application after pushing the new config.
+```bash
+onos-netcfg $OC1 ~/vrouter.json
+onos> app deactivate org.onosproject.vrouter
+onos> app activate org.onosproject.vrouter
+```
+Check everything works fine.
+```
+onos> interfaces
+b1-1: port=of:00000000000000b1/1 ips=[172.18.0.101/24] mac=00:00:00:00:01:01
+b1-2: port=of:00000000000000b1/18 ips=[192.168.0.101/24] mac=00:00:00:00:01:01
+onos> routes
+Table: ipv4
+   Network            Next Hop
+   0.0.0.0/0          172.18.0.100
+   Total: 1
+onos> next-hops
+ip=172.18.0.100, mac=00:00:00:00:01:00, numRoutes=1
+onos> hosts
+id=00:00:00:00:01:00/None, mac=00:00:00:00:01:00, location=of:00000000000000b1/1, vlan=None, ip(s)=[172.18.0.100]
+id=00:00:00:00:01:01/None, mac=00:00:00:00:01:01, location=of:00000000000000b1/17, vlan=None, ip(s)=[192.168.0.101, 172.18.0.101]
+id=02:97:AA:6C:D1:0D/None, mac=02:97:AA:6C:D1:0D, location=of:00000000000000b1/18, vlan=None, ip(s)=[192.168.0.3]
+```
+
+## Step 6
+You should be able to ping between `192.168.0.3` and `192.168.0.101`.
 ```bash
 $ sudo docker exec -i -t ubuntu /bin/bash
 root@a6e19ac72175:/# ping 192.168.0.101
