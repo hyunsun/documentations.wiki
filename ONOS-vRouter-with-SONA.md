@@ -7,7 +7,7 @@ This post describes how to make the virtual instances beyond the gateway can acc
 SONA openstack-routing module takes care of all NAT and forwarding to router bridge, and vRouter takes care of learning external networks and forwarding packets to right uplink ports.
 
 ## Step 1
-Add `network 192.168.0.0/24` to `volumes/quagga/bgpd.conf` and re-create the quagga container from the gateway node. Just run the same command you used to create the container, `run.sh` script takes care of removing existing container.
+Add `network 192.168.0.0/24` to `volumes/quagga/bgpd.conf` and re-create the quagga container on the gateway node. Just run the same command you used to create the container, `run.sh` script takes care of removing existing container.
 ```bash
 $ ./run.sh gateway 172.18.0.101/24 00:00:00:00:01:01 br-router
 ```
