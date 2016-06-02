@@ -116,4 +116,6 @@ Table: ipv4
    Network            Next Hop
    0.0.0.0/0          172.18.0.100
    Total: 1
+onos> next-hops
+ip=172.18.0.100, mac=00:00:00:00:01:00, numRoutes=1
 ```
