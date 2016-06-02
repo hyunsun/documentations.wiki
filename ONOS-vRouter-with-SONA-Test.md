@@ -216,7 +216,7 @@ id=00:00:00:00:01:01/None, mac=00:00:00:00:01:01, location=of:00000000000000b1/1
 id=02:97:AA:6C:D1:0D/None, mac=02:97:AA:6C:D1:0D, location=of:00000000000000b1/18, vlan=None, ip(s)=[192.168.0.3]
 ```
 
-## Step 6
+## Step 5
 You should be able to ping between `192.168.0.3` and `192.168.0.101`.
 ```bash
 $ sudo docker exec -i -t ubuntu /bin/bash
@@ -231,7 +231,7 @@ PING 192.168.0.101 (192.168.0.101) 56(84) bytes of data.
 rtt min/avg/max/mdev = 0.084/0.228/0.481/0.179 ms
 ```
 
-## Step 5
+## Step 6
 Add default gateway to dummy container and try access the Internet.
 ```bash
 $ sudo docker exec -i -t ubuntu /bin/bash
