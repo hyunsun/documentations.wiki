@@ -35,7 +35,7 @@ PING 172.18.0.253 (172.18.0.253) 56(84) bytes of data.
 Now the router and the gateway in this example should be able to ping to each other withe the assigned IP address.
 
 ## Step 3
-Create BGP and zebra configuration as you want under `docker-quagga/volumes/quagga` with the name of `bgpd.conf` and `zebra.conf`. (You can find lots of information about how to configure BGP or Quagga from Google)
+Create BGP and zebra config files as you want under `docker-quagga/volumes/quagga` with the name of `bgpd.conf` and `zebra.conf`. (You can find lots of information about how to configure BGP or Quagga from Google)
 Run `run.sh` to create a quagga container. The script helps to create a container with two interfaces, one is attached to the `docker0` and the other is to `br-ex`. The IP address of the container must be the range you picked.
 ```
 hyunsun@router master ~/docker-quagga
