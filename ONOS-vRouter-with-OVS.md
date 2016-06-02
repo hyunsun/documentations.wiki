@@ -4,7 +4,7 @@
 
 This post describes how to make the gateway node in the previous to also act as a router with ONOS and vRouter.
 Here's an overall picture of the test. 
-![](https://wiki.onosproject.org/download/attachments/10551354/Screen%20Shot%202016-05-26%20at%205.31.53%20PM.png?version=1&modificationDate=1464309164306&api=v2)
+![](https://wiki.onosproject.org/download/attachments/10551354/Screen%20Shot%202016-06-01%20at%205.33.33%20PM.png?version=1&modificationDate=1464827631907&api=v2)
 
 ## Step 0
 Remove the quagga container running in the gateway node, if there is.
@@ -28,15 +28,13 @@ sudo ovs-vsctl add-port br-ex veth1
 ```
 
 ## Step 3
-Create `volumes/quagga/zebra.conf` from `volumes/quagga/zebra.conf.sample`. You should enable `fpm connection` and replace the IP address to point to your ONOS. Create `volumes/quagga/bgpd.conf` also as you want.
+Modify `zebra.conf` and add `fpm connection` with the IP address of your ONOS. Refer to the `volumes/quagga/zebra.conf.sample` for the configuration.
 
 ## Step 4
-Create a quagga container with the following command.
+Create a quagga container with the following command. It creates a container with two interfaces, one attached to the `docker0` and the other attached to the `br-router` bridge, which is to be controlled by ONOS.
 ```
-sudo docker run --privileged --name gateway --hostname gateway -d -v ~/docker-quagga/volumes/quagga:/usr/etc quagga-fpm
-sudo ~/docker-quagga/pipework br-router -i eth1 -l quagga gateway 172.18.0.101/24 00:00:00:00:00:11
+$ ./run.sh gateway 172.18.0.101/24 00:00:00:00:01:01 br-router
 ```
-Login to the controller and remove the duplicate IP from `eth0`.
 
 ## Step 5
 Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onosproject.org/display/ONOS/vRouter) for the configuration details. Here's very simple example.
@@ -65,7 +63,7 @@ Create configuration file for vRouter. Refer to the ONOS wiki (https://wiki.onos
                 {
                     "name" : "b1-1",
                     "ips"  : [ "172.18.0.101/24" ],
-                    "mac"  : "00:00:00:00:00:11"
+                    "mac"  : "00:00:00:00:01:01"
                 }
             ]
         }
