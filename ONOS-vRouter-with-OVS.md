@@ -11,7 +11,7 @@ Remove the quagga container running in the gateway node, if there is.
 
 ## Step 1
 Create a new bridge `br-router`, which will be controlled by ONOS and vRouter application.
-```bash
+```shell
 sudo ovs-vsctl set bridge br-router other-config:datapath-id=00000000000000b1
 sudo ovs-vsctl set-fail-mode br-router secure
 sudo ovs-vsctl set bridge br-router protocols=OpenFlow13
