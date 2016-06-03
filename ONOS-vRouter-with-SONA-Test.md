@@ -273,3 +273,14 @@ PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
 3 packets transmitted, 3 received, 0% packet loss, time 2002ms
 rtt min/avg/max/mdev = 3.363/3.601/4.059/0.327 ms
 ```
+Verify access of the Internet happens via `router` node Quagga by `tcpdump` on router node.
+```
+hyunsun@router$ tcpdump -i quagga icmp
+tcpdump: WARNING: quagga: no IPv4 address assigned
+tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+listening on quagga, link-type EN10MB (Ethernet), capture size 65535 bytes
+15:26:52.770087 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 243, seq 1, length 64
+15:26:52.773212 IP google-public-dns-a.google.com > 192.168.0.3: ICMP echo reply, id 243, seq 1, length 64
+15:26:53.771497 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 243, seq 2, length 64
+15:26:53.774313 IP google-public-dns-a.google.com > 192.168.0.3: ICMP echo reply, id 243, seq 2, length 64
+```
