@@ -9,7 +9,7 @@ SONA openstack-routing module takes care of all NAT and forwarding to router bri
 ## Step 1
 Add `network 192.168.0.0/24` to `volumes/quagga/bgpd.conf` and re-create the quagga container on the gateway node. Just run the same command you used to create the container, `run.sh` script takes care of removing existing container.
 ```bash
-$ ./run.sh gateway 172.18.0.101/24 00:00:00:00:01:01 br-router
+hyunsun@gateway$ ./run.sh gateway 172.18.0.101/24 00:00:00:00:01:01 br-router
 ```
 
 You should also update the network config for vRouter application with the updated `controlPlaneConnectPoint`. Check the port number of the new container from ONOS CLI(port 16 in this example).
@@ -67,15 +67,15 @@ Table: ipv6
 ## Step 2
 Create `br-int` and connect it to `br-router`. If you have running SONA environment, skip creating `br-int` part, let SONA take care of the bridge and make sure that all outbound traffic are forwarded to the veth interface connected to the `br-router`.
 ```bash
-sudo ovs-vsctl add-br br-int
-sudo ip link add veth2 type veth peer name veth3
-sudo ip link set veth2 up
-sudo ip link set veth3 up
-sudo ovs-vsctl add-port br-int veth2
-sudo ovs-vsctl add-port br-router veth3
+hyunsun@gateway$ sudo ovs-vsctl add-br br-int
+hyunsun@gateway$ sudo ip link add veth2 type veth peer name veth3
+hyunsun@gateway$ sudo ip link set veth2 up
+hyunsun@gateway$ sudo ip link set veth3 up
+hyunsun@gateway$ sudo ovs-vsctl add-port br-int veth2
+hyunsun@gateway$ sudo ovs-vsctl add-port br-router veth3
 ```
 ```bash
-$ sudo ovs-vsctl show
+hyunsun@gateway$ sudo ovs-vsctl show
 5d084eed-b393-4a96-8bdd-44cfeca03470
     Bridge br-ex
         Port br-ex
@@ -112,10 +112,9 @@ $ sudo ovs-vsctl show
 ## Step 3
 Now create a dummy container, connect it to `br-int` and assign an IP address of `192.168.0.0/24` range. This range can be the `floating IP range` later in SONA.
 ```
-sudo docker run --privileged --name ubuntu --net='none' -i -t ubuntu:14.04 /bin/bash
-sudo ./pipework br-int -i eth0 ubuntu 192.168.0.3/24
-
-sudo docker exec -i -t ubuntu /bin/bash
+hyunsun@gateway$ sudo docker run --privileged --name ubuntu --net='none' -i -t ubuntu:14.04 /bin/bash
+hyunsun@gateway$ sudo ./pipework br-int -i eth0 ubuntu 192.168.0.3/24
+hyunsun@gateway$ sudo docker exec -i -t ubuntu /bin/bash
 root@6c0fe7d21f81:/# ifconfig
 eth0      Link encap:Ethernet  HWaddr 3a:d8:49:26:0f:fe
           inet addr:192.168.0.3  Bcast:0.0.0.0  Mask:255.255.255.0
@@ -130,7 +129,7 @@ eth0      Link encap:Ethernet  HWaddr 3a:d8:49:26:0f:fe
 ## Step 4
 Now let's make vRouter know new IP range(`192.168.0.0/24`). First, assign `192.168.0.101/24` to `eth1` interface of Quagga on the gateway node.
 ```bash
-sudo docker exec -i -t gateway /bin/bash
+hyunsun@gateway$ sudo docker exec -i -t gateway /bin/bash
 root@gateway:/# sudo ip addr add 192.168.0.101/24 dev eth1
 root@gateway:/# netstat -rn
 Kernel IP routing table
@@ -287,4 +286,3 @@ hyunsun@router$ sudo docker exec -i -t router-ex /bin/bash
 root@router:/# cat /proc/sys/net/ipv4/ip_forward
 1
 ```
-
