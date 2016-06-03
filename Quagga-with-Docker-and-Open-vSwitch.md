@@ -3,11 +3,10 @@
 * Docker (1.11.1) and Open vSwitch(2.3.2) installed in the compute hosts
 
 ## Step 1
-Clone Docker file and build image in each node.
+Clone run script and download Docker image in each node.
 ```bash
 $ git clone https://github.com/hyunsun/docker-quagga
-$ cd docker-quagga
-$ sudo docker build -t quagga-fpm .
+$ sudo docker pull hyunsun/quagga-fpm
 ```
 
 ## Step 2
