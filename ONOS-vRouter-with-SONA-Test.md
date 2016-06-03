@@ -230,6 +230,28 @@ PING 192.168.0.101 (192.168.0.101) 56(84) bytes of data.
 3 packets transmitted, 3 received, 0% packet loss, time 1998ms
 rtt min/avg/max/mdev = 0.084/0.228/0.481/0.179 ms
 ```
+And also ping from router node Quagga to `192.168.0.3`.
+```bash
+root@router:/# netstat -rn
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
+0.0.0.0         172.17.0.1      0.0.0.0         UG        0 0          0 eth0
+172.17.0.0      0.0.0.0         255.255.0.0     U         0 0          0 eth0
+172.18.0.0      0.0.0.0         255.255.255.0   U         0 0          0 eth1
+192.168.0.0     172.18.0.101    255.255.255.0   UG        0 0          0 eth1
+
+root@router master ~/docker-quagga
+# docker exec -i -t router-ex /bin/bash
+root@router:/# ping 192.168.0.3 -c 3
+PING 192.168.0.3 (192.168.0.3) 56(84) bytes of data.
+64 bytes from 192.168.0.3: icmp_seq=1 ttl=64 time=1.23 ms
+64 bytes from 192.168.0.3: icmp_seq=2 ttl=64 time=0.645 ms
+64 bytes from 192.168.0.3: icmp_seq=3 ttl=64 time=0.614 ms
+
+--- 192.168.0.3 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2000ms
+rtt min/avg/max/mdev = 0.614/0.832/1.238/0.288 ms
+```
 
 ## Step 6
 Add default gateway to dummy container.
@@ -245,7 +267,7 @@ Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
 
 Try ping to any external IP address.
 ```bash
-root@a6e19ac72175:/# ping 159.203.255.221
+root@a6e19ac72175:/# ping 8.8.8.8
 PING 159.203.255.221 (159.203.255.221) 56(84) bytes of data.
 ```
 
@@ -256,10 +278,9 @@ root@router master ~/docker-quagga
 tcpdump: WARNING: quagga: no IPv4 address assigned
 tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
 listening on quagga, link-type EN10MB (Ethernet), capture size 65535 bytes
-19:38:54.485690 IP 192.168.0.3 > 159.203.255.221: ICMP echo request, id 164, seq 793, length 64
-19:38:55.493541 IP 192.168.0.3 > 159.203.255.221: ICMP echo request, id 164, seq 794, length 64
-19:39:10.695724 IP 192.168.0.3 > 159.203.255.221: ICMP echo request, id 166, seq 1, length 64
-19:39:11.701533 IP 192.168.0.3 > 159.203.255.221: ICMP echo request, id 166, seq 2, length 64
+19:55:38.911207 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 187, seq 23, length 64
+19:55:39.911233 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 187, seq 24, length 64
+19:55:40.911090 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 187, seq 25, length 64
 ```
 
 ## Problem
