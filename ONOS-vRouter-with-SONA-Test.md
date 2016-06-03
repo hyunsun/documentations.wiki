@@ -131,8 +131,7 @@ eth0      Link encap:Ethernet  HWaddr 3a:d8:49:26:0f:fe
 Now let's make vRouter know new IP range(`192.168.0.0/24`). First, assign `192.168.0.101/24` to `eth1` interface of Quagga on the gateway node.
 ```bash
 sudo docker exec -i -t gateway /bin/bash
-sudo ip addr add 192.168.0.101/24 dev eth1
-
+root@gateway:/# sudo ip addr add 192.168.0.101/24 dev eth1
 root@gateway:/# netstat -rn
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
@@ -219,8 +218,7 @@ id=02:97:AA:6C:D1:0D/None, mac=02:97:AA:6C:D1:0D, location=of:00000000000000b1/1
 ## Step 5
 You should be able to ping between `192.168.0.3` and `192.168.0.101`.
 ```bash
-hyunsun@gateway master ~/docker-quagga
-$ sudo docker exec -i -t ubuntu /bin/bash
+hyunsun@gateway $ sudo docker exec -i -t ubuntu /bin/bash
 root@a6e19ac72175:/# ping 192.168.0.101
 PING 192.168.0.101 (192.168.0.101) 56(84) bytes of data.
 64 bytes from 192.168.0.101: icmp_seq=1 ttl=64 time=0.481 ms
@@ -235,7 +233,7 @@ rtt min/avg/max/mdev = 0.084/0.228/0.481/0.179 ms
 ## Step 6
 Add default gateway to dummy container.
 ```bash
-$ sudo docker exec -i -t ubuntu /bin/bash
+hyunsun@gateway$ sudo docker exec -i -t ubuntu /bin/bash
 root@a6e19ac72175:/# route add default gw 192.168.0.101
 root@a6e19ac72175:/# netstat -rn
 Kernel IP routing table
@@ -245,8 +243,7 @@ Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
 ```
 Now you should able to ping from router node Quagga to `192.168.0.3`.
 ```bash
-root@router master ~/docker-quagga
-$ sudo docker exec -i -t router /bin/bash
+hyunsun@router$ sudo docker exec -i -t router /bin/bash
 root@router:/# netstat -rn
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
@@ -268,14 +265,14 @@ rtt min/avg/max/mdev = 0.614/0.832/1.238/0.288 ms
 ## Problem
 Try ping from the dummy container to external.
 ```bash
+hyunsun@gateway$ sudo docker exec -i -t ubuntu /bin/bash
 root@a6e19ac72175:/# ping 8.8.8.8
 PING 159.203.255.221 (159.203.255.221) 56(84) bytes of data.
 ```
 
 Router node Quagga container gets the ICMP request successfully, that means vRouter routed external traffic to the router node correctly, but it does not send reply....
 ```
-root@router master ~/docker-quagga
-# tcpdump -i quagga icmp
+hyunsun@router$ sudo tcpdump -i quagga icmp
 tcpdump: WARNING: quagga: no IPv4 address assigned
 tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
 listening on quagga, link-type EN10MB (Ethernet), capture size 65535 bytes
@@ -286,8 +283,7 @@ listening on quagga, link-type EN10MB (Ethernet), capture size 65535 bytes
 
 IP forwarding inside the container enabled.
 ```bash
-root@router master ~/docker-quagga
-$ sudo docker exec -i -t router-ex /bin/bash
+hyunsun@router$ sudo docker exec -i -t router-ex /bin/bash
 root@router:/# cat /proc/sys/net/ipv4/ip_forward
 1
 ```
