@@ -287,7 +287,7 @@ listening on quagga, link-type EN10MB (Ethernet), capture size 65535 bytes
 IP forwarding inside the container enabled.
 ```bash
 root@router master ~/docker-quagga
-# docker exec -i -t router-ex /bin/bash
+$ sudo docker exec -i -t router-ex /bin/bash
 root@router:/# cat /proc/sys/net/ipv4/ip_forward
 1
 ```
