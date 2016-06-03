@@ -219,6 +219,7 @@ id=02:97:AA:6C:D1:0D/None, mac=02:97:AA:6C:D1:0D, location=of:00000000000000b1/1
 ## Step 5
 You should be able to ping between `192.168.0.3` and `192.168.0.101`.
 ```bash
+hyunsun@gateway master ~/docker-quagga
 $ sudo docker exec -i -t ubuntu /bin/bash
 root@a6e19ac72175:/# ping 192.168.0.101
 PING 192.168.0.101 (192.168.0.101) 56(84) bytes of data.
@@ -232,6 +233,8 @@ rtt min/avg/max/mdev = 0.084/0.228/0.481/0.179 ms
 ```
 And also ping from router node Quagga to `192.168.0.3`.
 ```bash
+root@router master ~/docker-quagga
+$ sudo docker exec -i -t router /bin/bash
 root@router:/# netstat -rn
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
@@ -239,9 +242,6 @@ Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
 172.17.0.0      0.0.0.0         255.255.0.0     U         0 0          0 eth0
 172.18.0.0      0.0.0.0         255.255.255.0   U         0 0          0 eth1
 192.168.0.0     172.18.0.101    255.255.255.0   UG        0 0          0 eth1
-
-root@router master ~/docker-quagga
-# docker exec -i -t router-ex /bin/bash
 root@router:/# ping 192.168.0.3 -c 3
 PING 192.168.0.3 (192.168.0.3) 56(84) bytes of data.
 64 bytes from 192.168.0.3: icmp_seq=1 ttl=64 time=1.23 ms
