@@ -12,20 +12,20 @@ Remove the quagga container running in the gateway node, if there is.
 ## Step 1
 Create a new bridge `br-router`, which will be controlled by ONOS and vRouter application.
 ```bash
-sudo ovs-vsctl add-br br-router
-sudo ovs-vsctl set bridge br-router other-config:datapath-id=00000000000000b1
-sudo ovs-vsctl set-fail-mode br-router secure
-sudo ovs-vsctl set bridge br-router protocols=OpenFlow13
+hyunsun@gateway$ sudo ovs-vsctl add-br br-router
+hyunsun@gateway$ sudo ovs-vsctl set bridge br-router other-config:datapath-id=00000000000000b1
+hyunsun@gateway$ sudo ovs-vsctl set-fail-mode br-router secure
+hyunsun@gateway$ sudo ovs-vsctl set bridge br-router protocols=OpenFlow13
 ```
 
 ## Step 2
 Create a veth pair and link between `br-ex` and `br-router`.
 ```bash
-sudo ip link add veth0 type veth peer name veth1
-sudo ip link set veth0 up
-sudo ip link set veth1 up
-sudo ovs-vsctl add-port br-router veth0
-sudo ovs-vsctl add-port br-ex veth1
+hyunsun@gateway$ sudo ip link add veth0 type veth peer name veth1
+hyunsun@gateway$ sudo ip link set veth0 up
+hyunsun@gateway$ sudo ip link set veth1 up
+hyunsun@gateway$ sudo ovs-vsctl add-port br-router veth0
+hyunsun@gateway$ sudo ovs-vsctl add-port br-ex veth1
 ```
 
 ## Step 3
@@ -34,7 +34,7 @@ Modify `zebra.conf` and add `fpm connection` with the IP address of your ONOS. R
 ## Step 4
 Create a quagga container with the following command. It creates a container with two interfaces, one attached to the `docker0` and the other attached to the `br-router` bridge, which is to be controlled by ONOS.
 ```bash
-$ ./run.sh gateway 172.18.0.101/24 00:00:00:00:01:01 br-router
+hyunsun@gateway$ ./run.sh gateway 172.18.0.101/24 00:00:00:00:01:01 br-router
 ```
 
 ## Step 5
@@ -82,13 +82,13 @@ onos> app activate org.onosproject.vrouter
 ## Step 7
 Set the controller of the `br-router` to ONOS.
 ```bash
-sudo ovs-vsctl set-controller br-router tcp:10.203.255.221:6653
+hyunsun@gateway$ sudo ovs-vsctl set-controller br-router tcp:10.203.255.221:6653
 ```
 
 ## Step 8
 Connect to ONOS, you should be able to see FPM connection and routes. Note that FPM only works for the routes added by Quagga. Any duplicate routes added by Kernel should be removed if you want to see them from ONOS routes. In this example, my router node adverts default route(0.0.0.0) and Kernel has its own default route. So, I had to login to the container and remove the default route added by Kernel. But in this case, you should add static route to ONOS machine(`10.203.255.221` in this example) for FPM connection.
 ```bash
-$ sudo docker exec -i -t gateway /bin/bash
+hyunsun@gateway$ sudo docker exec -i -t gateway /bin/bash
 root@gateway:/# netstat -rn
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
