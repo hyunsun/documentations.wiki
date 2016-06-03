@@ -265,9 +265,22 @@ PING 192.168.0.3 (192.168.0.3) 56(84) bytes of data.
 rtt min/avg/max/mdev = 0.614/0.832/1.238/0.288 ms
 ```
 
+## Problem
 Try ping from the dummy container to external.
 ```bash
 root@a6e19ac72175:/# ping 8.8.8.8
 PING 159.203.255.221 (159.203.255.221) 56(84) bytes of data.
+```
+
+Router node Quagga container gets the ICMP request but does not send reply....
+```
+root@router master ~/docker-quagga
+# tcpdump -i quagga icmp
+tcpdump: WARNING: quagga: no IPv4 address assigned
+tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
+listening on quagga, link-type EN10MB (Ethernet), capture size 65535 bytes
+20:16:52.555251 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 188, seq 49, length 64
+20:16:53.555293 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 188, seq 50, length 64
+20:16:54.555126 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 188, seq 51, length 64
 ```
 
