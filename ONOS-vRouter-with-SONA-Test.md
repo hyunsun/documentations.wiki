@@ -231,7 +231,19 @@ PING 192.168.0.101 (192.168.0.101) 56(84) bytes of data.
 3 packets transmitted, 3 received, 0% packet loss, time 1998ms
 rtt min/avg/max/mdev = 0.084/0.228/0.481/0.179 ms
 ```
-And also ping from router node Quagga to `192.168.0.3`.
+
+## Step 6
+Add default gateway to dummy container.
+```bash
+$ sudo docker exec -i -t ubuntu /bin/bash
+root@a6e19ac72175:/# route add default gw 192.168.0.101
+root@a6e19ac72175:/# netstat -rn
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
+0.0.0.0         192.168.0.101   0.0.0.0         UG        0 0          0 eth0
+192.168.0.0     0.0.0.0         255.255.255.0   U         0 0          0 eth0
+```
+Now you should able to ping from router node Quagga to `192.168.0.3`.
 ```bash
 root@router master ~/docker-quagga
 $ sudo docker exec -i -t router /bin/bash
@@ -253,44 +265,9 @@ PING 192.168.0.3 (192.168.0.3) 56(84) bytes of data.
 rtt min/avg/max/mdev = 0.614/0.832/1.238/0.288 ms
 ```
 
-## Step 6
-Add default gateway to dummy container.
-```bash
-$ sudo docker exec -i -t ubuntu /bin/bash
-root@a6e19ac72175:/# route add default gw 192.168.0.101
-root@a6e19ac72175:/# netstat -rn
-Kernel IP routing table
-Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
-0.0.0.0         192.168.0.101   0.0.0.0         UG        0 0          0 eth0
-192.168.0.0     0.0.0.0         255.255.255.0   U         0 0          0 eth0
-```
-
-Try ping to any external IP address.
+Try ping from the dummy container to external.
 ```bash
 root@a6e19ac72175:/# ping 8.8.8.8
 PING 159.203.255.221 (159.203.255.221) 56(84) bytes of data.
 ```
 
-And `tcpdump` from router node.
-```bash
-root@router master ~/docker-quagga
-# tcpdump -i quagga icmp
-tcpdump: WARNING: quagga: no IPv4 address assigned
-tcpdump: verbose output suppressed, use -v or -vv for full protocol decode
-listening on quagga, link-type EN10MB (Ethernet), capture size 65535 bytes
-19:55:38.911207 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 187, seq 23, length 64
-19:55:39.911233 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 187, seq 24, length 64
-19:55:40.911090 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 187, seq 25, length 64
-```
-
-## Problem
-The problem is the router node Quagga has routing back to `192.168.0.0/24` but it does not send reply.
-```bash
-root@router-ex:/# netstat -rn
-Kernel IP routing table
-Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
-0.0.0.0         172.17.0.1      0.0.0.0         UG        0 0          0 eth0
-172.17.0.0      0.0.0.0         255.255.0.0     U         0 0          0 eth0
-172.18.0.0      0.0.0.0         255.255.255.0   U         0 0          0 eth1
-192.168.0.0     172.18.0.101    255.255.255.0   UG        0 0          0 eth1
-```
