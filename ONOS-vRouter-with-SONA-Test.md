@@ -14,7 +14,7 @@ Add `network 192.168.0.0/24` to `volumes/quagga/bgpd.conf` and re-create the qua
 ! BGPd sample configuration file
 !
 !
-hostname router-compute-01
+hostname gateway
 password zebra
 !
 router bgp 65101
