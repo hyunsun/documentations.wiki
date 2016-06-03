@@ -21,8 +21,8 @@ $ sudo ip link set br-ex up
 Pick any subnet range to use for the connection between containers and add one of the IP to the br-ex. The IP should be unique across the compute hosts. 
 ```bash
 hyunsun@router$ sudo ip addr add 172.18.0.254/24 dev br-ex
-hyunsun@gateway$ sudo ip addr add 172.18.0.253/24 dev br-ex
 
+hyunsun@gateway$ sudo ip addr add 172.18.0.253/24 dev br-ex
 hyunsun@gateway$ ping 172.18.0.253
 PING 172.18.0.253 (172.18.0.253) 56(84) bytes of data.
 64 bytes from 172.18.0.253: icmp_seq=1 ttl=64 time=1.92 ms
