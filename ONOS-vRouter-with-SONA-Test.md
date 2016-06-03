@@ -269,7 +269,7 @@ root@a6e19ac72175:/# ping 8.8.8.8
 PING 159.203.255.221 (159.203.255.221) 56(84) bytes of data.
 ```
 
-Router node Quagga container gets the ICMP request successfully, that means vRouter routed external traffic to the router node correctly, but it does not send reply....
+Router node Quagga container gets the ICMP request successfully, that means vRouter routed external traffic to the router node Quagga correctly, but it does not send reply....
 ```
 hyunsun@router$ sudo tcpdump -i quagga icmp
 tcpdump: WARNING: quagga: no IPv4 address assigned
