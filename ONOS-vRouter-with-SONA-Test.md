@@ -272,7 +272,7 @@ root@a6e19ac72175:/# ping 8.8.8.8
 PING 159.203.255.221 (159.203.255.221) 56(84) bytes of data.
 ```
 
-Router node Quagga container gets the ICMP request but does not send reply....
+Router node Quagga container gets the ICMP request successfully, that means vRouter routed external traffic to the router node correctly, but it does not send reply....
 ```
 root@router master ~/docker-quagga
 # tcpdump -i quagga icmp
@@ -282,5 +282,13 @@ listening on quagga, link-type EN10MB (Ethernet), capture size 65535 bytes
 20:16:52.555251 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 188, seq 49, length 64
 20:16:53.555293 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 188, seq 50, length 64
 20:16:54.555126 IP 192.168.0.3 > google-public-dns-a.google.com: ICMP echo request, id 188, seq 51, length 64
+```
+
+IP forwarding inside the container enabled.
+```bash
+root@router master ~/docker-quagga
+# docker exec -i -t router-ex /bin/bash
+root@router:/# cat /proc/sys/net/ipv4/ip_forward
+1
 ```
 
