@@ -20,14 +20,10 @@ $ sudo ip link set br-ex up
 
 Pick any subnet range to use for the connection between containers and add one of the IP to the br-ex. The IP should be unique across the compute hosts. 
 ```bash
-hyunsun@router master ~/docker-quagga
-$ sudo ip addr add 172.18.0.254/24 dev br-ex
+hyunsun@router$ sudo ip addr add 172.18.0.254/24 dev br-ex
+hyunsun@gateway$ sudo ip addr add 172.18.0.253/24 dev br-ex
 
-hyunsun@gateway master ~/docker-quagga
-$ sudo ip addr add 172.18.0.253/24 dev br-ex
-
-hyunsun@gateway master ~/docker-quagga
-$ ping 172.18.0.253
+hyunsun@gateway$ ping 172.18.0.253
 PING 172.18.0.253 (172.18.0.253) 56(84) bytes of data.
 64 bytes from 172.18.0.253: icmp_seq=1 ttl=64 time=1.92 ms
 64 bytes from 172.18.0.253: icmp_seq=2 ttl=64 time=0.733 ms
@@ -58,17 +54,13 @@ log file /var/log/quagga/bgpd.log
 ```
 Run `run.sh` to create a quagga container. The script helps to create a container with two interfaces, one is attached to the `docker0` and the other is to `br-ex`. The IP address of the container must be the range you picked.
 ```bash
-hyunsun@router master ~/docker-quagga
-$ ./run.sh router 172.18.0.100/24 00:00:00:00:01:00
+hyunsun@router$ ./run.sh router 172.18.0.100/24 00:00:00:00:01:00
 4a3dfae4e0179820698074fc2b38d101f29cb6cd60153b052017ac4dd32a627e
-
-hyunsun@router master ~/docker-quagga
-$ sudo docker ps
+hyunsun@router$ sudo docker ps
 CONTAINER ID        IMAGE               COMMAND                  CREATED             STATUS              PORTS               NAMES
 6690e272334e        quagga              "/usr/bin/supervisord"   2 minutes ago       Up About a minute                       router
 
-hyunsun@gateway master ~/docker-quagga
-$ ./run.sh gateway 172.18.0.101/24 00:00:00:00:01:01
+hyunsun@gateway$ ./run.sh gateway 172.18.0.101/24 00:00:00:00:01:01
 6690e272334e197da19da27205fbff449f60ddf1c75dec0e4efd44cf2bb67d41
 ```
 
@@ -83,8 +75,7 @@ PING 172.18.0.100 (172.18.0.100) 56(84) bytes of data.
 ## Step 4
 Now you can also access to the Quagga from the compute host with `telnet [container IP] 2601`.
 ```bash
-hyunsun@gateway master ~/docker-quagga
-$ telnet 172.18.0.101 2601
+hyunsun@gateway$ telnet 172.18.0.101 2601
 Trying 172.18.0.101...
 Connected to 172.18.0.101.
 Escape character is '^]'.
