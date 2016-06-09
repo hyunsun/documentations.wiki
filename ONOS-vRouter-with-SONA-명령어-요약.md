@@ -1,14 +1,68 @@
-Router 노드 셋업은 https://github.com/hyunsun/documentations/wiki/Quagga-with-Docker-and-Open-vSwitch 대로 설정이 완료됐다는 전제 하에 Gateway 노드에서 실행할 명령을 순서대로 정리한 것.
+https://github.com/hyunsun/documentations/wiki/Quagga-with-Docker-and-Open-vSwitch 참고하여 run.sh 스크립트와 quagga-fpm 이미지 다운로드
 
+# Router Node
+## Step 1 브릿지
+sudo ip link add veth0 type veth peer name veth1
+sudo ip link set veth0 up
+sudo ip link set veth1 up
+sudo ovs-vsctl add-br br-ex
+sudo ovs-vsctl add-port br-ex veth1
+sudo ip addr add 172.18.0.254/24 dev br-ex
+sudo ovs-vsctl add-port br-ex vxlan -- set interface vxlan type=vxlan options:remote_ip=10.170.223.156(GW 노드 IP)
+
+## Step 2
+`volumes/quagga/zebra.conf` 생성
+```
+!
+hostname router-ex
+password zebra
+!
+```
+`volumes/quagga/bgpd.conf` 생성
+```
+! -*- bgp -*-
+!
+! BGPd sample configuration file
+!
+!
+hostname router-ex
+password zebra
+!
+router bgp 65100
+  bgp router-id 172.18.0.100
+  timers bgp 3 9
+  neighbor 172.18.0.101 remote-as 65101
+  neighbor 172.18.0.101 ebgp-multihop
+  neighbor 172.18.0.101 timers connect 5
+  neighbor 172.18.0.101 advertisement-interval 5
+  neighbor neighbor-ip default-originate
+!
+log file /var/log/quagga/bgpd.log
+```
+Quagga Container 생성
+```
+./run.sh router-ex 172.18.0.100/24 00:00:00:00:01:00
+sudo docker exec -i -t router-ex /bin/bash
+> ping 172.18.0.253 --> 성공해야 함
+```
+
+# GW 노드
 ## Step 1 브릿지
 ```
+sudo ip link add veth0 type veth peer name veth1
+sudo ip link set veth0 up
+sudo ip link set veth1 up
+sudo ip link add veth2 type veth peer name veth3
+sudo ip link set veth2 up
+sudo ip link set veth3 up
+
 sudo ovs-vsctl add-br br-int
 sudo ovs-vsctl add-port br-int veth2
 
 sudo ovs-vsctl add-br br-ex
 sudo ovs-vsctl add-port br-ex veth1
 sudo ip addr add 172.18.0.253/24 dev br-ex
-sudo ovs-vsctl add-port br-ex vxlan -- set interface vxlan type=vxlan options:remote_ip=10.170.223.155
+sudo ovs-vsctl add-port br-ex vxlan -- set interface vxlan type=vxlan options:remote_ip=10.170.223.155(Router 노드 IP)
 ping 172.18.0.254 —> 성공해야 함
 
 sudo ovs-vsctl add-br br-router
