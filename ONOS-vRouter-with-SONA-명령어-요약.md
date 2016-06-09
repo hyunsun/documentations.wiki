@@ -78,7 +78,7 @@ sudo ovs-vsctl add-port br-router veth3
 hostname router-compute-01
 password zebra
 !
-fpm connection ip 10.203.255.221 port 2620
+fpm connection ip 10.203.255.221(onos IP) port 2620
 ```
 
 `volumes/quagga/bgpd.conf` 생성
