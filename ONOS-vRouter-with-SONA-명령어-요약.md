@@ -4,6 +4,7 @@ https://github.com/hyunsun/documentations/wiki/Quagga-with-Docker-and-Open-vSwit
 ## Step 1 브릿지
 ```
 sudo ovs-vsctl add-br br-ex
+sudo ip link set br-ex up
 sudo ip addr add 172.18.0.254/24 dev br-ex
 sudo ovs-vsctl add-port br-ex vxlan -- set interface vxlan type=vxlan options:remote_ip=10.170.223.156(GW 노드 IP)
 ```
@@ -57,6 +58,7 @@ sudo ovs-vsctl add-br br-int
 sudo ovs-vsctl add-port br-int veth2
 
 sudo ovs-vsctl add-br br-ex
+sudo ip link set br-ex up
 sudo ovs-vsctl add-port br-ex veth1
 sudo ip addr add 172.18.0.253/24 dev br-ex
 sudo ovs-vsctl add-port br-ex vxlan -- set interface vxlan type=vxlan options:remote_ip=10.170.223.155(Router 노드 IP)
