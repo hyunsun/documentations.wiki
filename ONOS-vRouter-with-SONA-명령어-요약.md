@@ -137,7 +137,7 @@ network config 파일 생성, `vrouter.json`
 ONOS를 `ONOS_APPS=drivers,openflow,lldpprovider` 앱만 활성화 시켜서 실행하고 아래 명령 실행, 순서 중요!
 ```
 onos-netcfg $OC1 ~/vrouter.json
-sudo ovs-vsctl set-controller br-router tcp:159.203.255.221:6653
+sudo ovs-vsctl set-controller br-router tcp:10.203.255.221:6653
 (포트 번호 확인 후, 필요시 vrouter.json 올바르게 수정하고 vrouter.json 다시 push)
 onos> app activate org.onosproject.vrouter
 ```
