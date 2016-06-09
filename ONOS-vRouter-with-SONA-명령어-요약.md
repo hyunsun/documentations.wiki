@@ -1,6 +1,7 @@
 Router 노드 셋업은 1차 과정이 완료됐다는 전제 하에 Gateway 노드에서 실행할 명령을 순서대로 정리한 것.
 
 ## Step 1 브릿지
+```
 sudo ovs-vsctl add-br br-int
 sudo ovs-vsctl add-port br-int veth2
 
@@ -16,7 +17,7 @@ sudo ovs-vsctl set-fail-mode br-router secure
 sudo ovs-vsctl set bridge br-router protocols=OpenFlow13
 sudo ovs-vsctl add-port br-router veth0
 sudo ovs-vsctl add-port br-router veth3
-
+```
 
 ## Step 2 Quagga Container
 
