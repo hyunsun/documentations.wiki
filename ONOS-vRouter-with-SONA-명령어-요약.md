@@ -1,4 +1,4 @@
-Router 노드 셋업은 1차 과정이 완료됐다는 전제 하에 Gateway 노드에서 실행할 명령을 순서대로 정리한 것.
+Router 노드 셋업은 https://github.com/hyunsun/documentations/wiki/Quagga-with-Docker-and-Open-vSwitch 대로 설정이 완료됐다는 전제 하에 Gateway 노드에서 실행할 명령을 순서대로 정리한 것.
 
 ## Step 1 브릿지
 ```
