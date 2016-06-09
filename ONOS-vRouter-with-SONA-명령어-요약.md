@@ -8,7 +8,7 @@ sudo ovs-vsctl add-port br-int veth2
 sudo ovs-vsctl add-br br-ex
 sudo ovs-vsctl add-port br-ex veth1
 sudo ip addr add 172.18.0.253/24 dev br-ex
-sudo ovs-vsctl add-port br-ex vxlan -- set interface vxlan type=vxlan options:remote_ip=107.170.223.155
+sudo ovs-vsctl add-port br-ex vxlan -- set interface vxlan type=vxlan options:remote_ip=10.170.223.155
 ping 172.18.0.254 —> 성공해야 함
 
 sudo ovs-vsctl add-br br-router
@@ -57,7 +57,7 @@ Quagga Container 생성
 ./run.sh router-compute-01 172.18.0.101/24 00:00:00:00:01:01 br-router
 sudo docker exec -i -t router-compute-01 /bin/bash
 > route del default gw
-> route add -host 159.203.255.221 gw 172.17.0.1
+> route add -host 10.203.255.221(onos IP) gw 172.17.0.1
 > ip add add 192.168.0.101/24 dev eth1
 ```
 Quagga 접속해서 동작 확인
@@ -71,7 +71,7 @@ Codes: K - kernel route, C - connected, S - static, R - RIP,
 
 B>* 0.0.0.0/0 [20/0] via 172.18.0.100, eth1, 00:20:25
 C>* 127.0.0.0/8 is directly connected, lo
-K>* 159.203.255.221/32 via 172.17.0.1, eth0
+K>* 10.203.255.221/32 via 172.17.0.1, eth0
 C>* 172.17.0.0/16 is directly connected, eth0
 C>* 172.18.0.0/24 is directly connected, eth1
 C>* 192.168.0.0/24 is directly connected, eth1
@@ -153,7 +153,7 @@ sudo ./pipework br-int -i eth0 ubuntu 192.168.0.3/24
 ## 참고
 ```
 onos> ports
-id=of:00000000000000b1, available=true, role=MASTER, type=SWITCH, mfr=Nicira, Inc., hw=Open vSwitch, sw=2.3.0, serial=None, driver=softrouter, channelId=45.55.25.244:46800, managementAddress=45.55.25.244, name=of:00000000000000b1, protocol=OF_13
+id=of:00000000000000b1, available=true, role=MASTER, type=SWITCH, mfr=Nicira, Inc., hw=Open vSwitch, sw=2.3.0, serial=None, driver=softrouter, channelId=10.55.25.244:46800, managementAddress=10.55.25.244, name=of:00000000000000b1, protocol=OF_13
   port=local, state=disabled, type=copper, speed=0 , portName=br-router, portMac=da:f8:a8:cf:45:47
   port=1, state=enabled, type=copper, speed=10000 , portName=veth0, portMac=ee:0c:71:41:ed:a1
   port=2, state=enabled, type=copper, speed=10000 , portName=veth3, portMac=ce:2f:a7:37:e6:70
