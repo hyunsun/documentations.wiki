@@ -3,9 +3,6 @@ https://github.com/hyunsun/documentations/wiki/Quagga-with-Docker-and-Open-vSwit
 # Router Node
 ## Step 1 브릿지
 ```
-sudo ip link add veth0 type veth peer name veth1
-sudo ip link set veth0 up
-sudo ip link set veth1 up
 sudo ovs-vsctl add-br br-ex
 sudo ovs-vsctl add-port br-ex veth1
 sudo ip addr add 172.18.0.254/24 dev br-ex
