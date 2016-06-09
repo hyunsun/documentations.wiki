@@ -40,8 +40,6 @@ log file /var/log/quagga/bgpd.log
 Quagga Container 생성
 ```
 ./run.sh router-ex 172.18.0.100/24 00:00:00:00:01:00
-sudo docker exec -i -t router-ex /bin/bash
-> ping 172.18.0.253 --> 성공해야 함
 ```
 
 # GW 노드
