@@ -71,7 +71,7 @@ Add the public gateway IP to the `fabric` interface.
 ```
 sudo ip addr add 10.168.0.1/24 dev fabric
 ```
-Add a container which roles as an OLT device and install `vlan`, add vlan interface with tag `222` and assign IP.
+Add a container(with `vlan` package installed) which roles as an OLT device and install `vlan`, add vlan interface with tag `222` and assign IP.
 ```
 sudo docker run --privileged --cap-add=ALL -d -v /dev:/dev -v /lib/modules:/lib/modules --name ubuntu -t vlan /bin/bash
 sudo ./pipework fabric -i eth1 ubuntu 10.168.0.254/24
@@ -102,6 +102,7 @@ sudo ip addr add eth1.500 10.168.0.3/24 dev eth1.500
 sudo route del default gw 20.0.0.1
 sudo route add default gw 10.168.0.1
 ```
+Flow count: 19/25
 * Can ping to 8.8.8.8
 * Can ping to 10.169.0.254
 
