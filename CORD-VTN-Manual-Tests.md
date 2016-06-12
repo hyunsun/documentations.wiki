@@ -14,11 +14,11 @@ nova boot --flavor 2 --image ubuntu-14.04-server-cloudimg-amd64 --user-data pass
 nova boot --flavor 2 --image ubuntu-14.04-server-cloudimg-amd64 --user-data passwd.data --nic net-id=[net-B-UUID] net-B-01
 nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --nic net-id=[net-public-UUID] --nic net-id=[net-management-UUID] net-public-01
 ```
-Flow counts
-1. Created net-A-01: 19/22
-2. Created net-A-02: 23/23
-3. Created net-B-01: 26/29
-4. Created net-public-01: 37/32
+**Flow counts**
+**1. Created net-A-01: 19/22**
+**2. Created net-A-02: 23/23**
+**3. Created net-B-01: 26/29**
+**4. Created net-public-01: 37/32**
 
 ### Basic VTN
 1. Can ping between net-A-01 and net-A-02
@@ -33,7 +33,7 @@ Create service dependency between net-A and net-B
 ```
 curl -X POST -u onos:rocks http://$OC1:8181/onos/cordvtn/service-dependency/[net-B-UUID]/[net-A-UUID]/b
 ```
-Flow counts: 40/36
+**Flow counts: 40/36**
 
 1. Can ping between net-A-01 and net-B-01
 2. `tcpdump -i eth0 icmp` on net-A-01 and net-A-02, ping 192.168.0.1 from net-B-01, one of net-A VMs gets icmp request
@@ -42,7 +42,7 @@ Remove service dependency
 ```
 curl -X DELETE -u onos:rocks http://$OC1:8181/onos/cordvtn/service-dependency/[net-B-UUID]/[net-A-UUID]/b
 ```
-Flow counts: 33/31
+**Flow counts: 33/31**
 
 1. Can’t ping between net-A-01 and net-B-01
 2. Ping 192.168.0.1 from net-B-01 and the remaining net-A VM can’t get the icmp request
@@ -58,7 +58,7 @@ Make the vSG test environment like the following figure in the compute node.
 
 
 ## Service dependency with XOS: dynamic service VM add and remove
-Run `make vtn` and `make cord`, flow counts: 25/16
+Run `make vtn` and `make cord`, **flow counts: 25/16**
 Login to the `xos_ui` container on the XOS machine and run the following command.
 ```
 python /opt/xos/tosca/run.py padmin@vicci.org /opt/xos/tosca/samples/vtn-service-chain.yaml
@@ -74,7 +74,7 @@ Check test VMs are created.
 | 46504f0a-61a6-4201-a5b9-19614499bba5 | mysite_vsg-1 | ACTIVE | -          | Running     | management=172.27.0.2; mysite_vsg-access=10.0.2.2 |
 +--------------------------------------+--------------+--------+------------+-------------+---------------------------------------------------+
 ```
-Flow count: 39/34
+**Flow count: 39/34**
 
 Add one more VM to "two_access" network manually.
 ```
