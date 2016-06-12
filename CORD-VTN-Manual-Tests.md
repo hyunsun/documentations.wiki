@@ -1,3 +1,15 @@
+### Setup environment
+![](https://66.media.tumblr.com/13cb8292cbffe48e2a9cf7cd0585f8af/tumblr_o8ongaffaz1s0jpjfo2_r1_540.png)
+```
+sudo brctl addbr fabric
+sudo ip link add veth0 type veth peer name veth1
+sudo brctl addif fabric veth1
+sudo brctl addif fabric eth1
+sudo ip link set address 00:00:00:00:00:01 dev fabric
+sudo ip address add 20.0.0.1/24 dev fabric
+sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+```
+
 ### Create virtual network and VMs
 ```
 neutron net-create net-A
@@ -19,8 +31,6 @@ Created net-A-01: 19/22
 Created net-A-02: 23/23
 Created net-B-01: 26/29
 Created net-public-01: 37/32
-
-[add test env figure]
 
 ### 1 basic tenant network test
 * Can ping between net-A-01 and net-A-02
@@ -54,6 +64,8 @@ Flow counts: 33/31
 * Check the rule count on `br-int` is 16
 
 ### 5 vSG test
+Overall test environment.
+![](https://67.media.tumblr.com/26e09e11f90fc45d139c0561bc34ab15/tumblr_o8ongaffaz1s0jpjfo1_r1_540.png)
 Add a new public gateway in the network config for the vSG WAN.
 ```
                 "publicGateways" : [
