@@ -1,4 +1,4 @@
-## Prerequisites
+### Prerequisites
 ```
 neutron net-create net-A
 neutron subnet-create net-A 192.168.0.0/24
@@ -15,15 +15,15 @@ nova boot --flavor 2 --image ubuntu-14.04-server-cloudimg-amd64 --user-data pass
 nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --nic net-id=net-public --nic net-id=net-management net-public-01
 ```
 
-## Basic VTN
+### Basic VTN
 1. Can ping between net-A-01 and net-A-02
 2. Can’t ping between net-A-01 and net-B-01
 
-## Local management and public network
+### Local management and public network
 1. Can ping to management IP of net-public-01
 2. Can ping 8.8.8.8 from net-public-01
 
-## Service Dependency
+### Service Dependency
 Create service dependency between net-A and net-B
 ```
 curl -X POST -u onos:rocks http://$OC1:8181/onos/cordvtn/service-dependency/[net-B-UUID]/[net-A-UUID]/b
@@ -41,13 +41,16 @@ curl -X DELETE -u onos:rocks http://$OC1:8181/onos/cordvtn/service-dependency/[n
 1. Can’t ping between net-A-01 and net-B-01
 2. Ping 192.168.0.1 from net-B-01 and the remaining net-A VM can’t get the icmp request
 
-## Flow rule removes
+### Flow rule removes
 1. Remove all VMs
 2. Check the rule count on `br-int` is 16
 
-## With XOS
-1. check the rule count after `make cord`
+
+### With XOS
+1. Check the rule count after `make cord`
 36/22
+2. Login to the vSG VM and then vSG container
+
 
 Create service dependency
 ```
