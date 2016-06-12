@@ -20,6 +20,8 @@ Created net-A-02: 23/23
 Created net-B-01: 26/29
 Created net-public-01: 37/32
 
+[add test env figure]
+
 ### 1 basic tenant network test
 * Can ping between net-A-01 and net-A-02
 * Can’t ping between net-A-01 and net-B-01
@@ -51,11 +53,57 @@ Flow counts: 33/31
 * Remove all VMs
 * Check the rule count on `br-int` is 16
 
-### 5 vSG test (XOS required)
-Make the vSG test environment like the following figure in the compute node.
-[add figure]
+### 5 vSG test
+Add a new public gateway in the network config for the vSG WAN.
+```
+                "publicGateways" : [
+                    {
+                        "gatewayIp" : "20.0.0.1",
+                        "gatewayMac" : "00:00:00:00:00:01"
+                    },
+                    {
+                        "gatewayIp" : "10.168.0.1",
+                        "gatewayMac" : "00:00:00:00:00:01"
+                    }
+                ],
+```
+Add the public gateway IP to the `fabric` interface.
+```
+sudo ip addr add 10.168.0.1/24 dev fabric
+```
+Add a container which roles as an OLT device and install `vlan`, add vlan interface with tag `222` and assign IP.
+```
+sudo docker run --privileged --cap-add=ALL -d -v /dev:/dev -v /lib/modules:/lib/modules --name ubuntu -t vlan /bin/bash
+sudo ./pipework fabric -i eth1 ubuntu 10.168.0.254/24
+sudo docker exec -d ubuntu modprobe 8021q
+sudo docker exec -d ubuntu vconfig add eth1 222
+sudo docker exec -d ubuntu ip link set eth1.222 up
+sudo docker exec -d ubuntu ip addr add 10.169.0.254/24 dev eth1.222
+```
+Create a network with the name including `vsg` and a port with port name `stag-222` for the network, and then create a VM with the port and public network. Update port with vSG WAN IP.
+```
+neutron net-create net-vsg
+neutron port-create [net-vsg-UUID] --name stag-222
+nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --nic net-id=[net-public-UUID] --nic port-id=[port-stag222-UUID] vsg-01
+neutron port-update [port-UUID] --allowed-address-pairs type=dict list=true ip_address=10.168.0.3,mac_address=00:00:00:00:00:10
+```
 
-
+Login to the vSG VM and install `vlan` packag, add VLAN interfaces, assign IPs to the intefaces, and change the default gateway to `10.168.0.1`.
+```
+sudo apt-get update
+sudo apt-get install vlan
+sudo modprobe 8021q
+sudo vconfig add eth1 222
+sudo vconfig add eth1 500
+sudo ip link set eth1.222 up
+sudo ip link set eth1.500 up
+sudo ip addr add eth1.222 10.169.0.3/24 dev eth1.222
+sudo ip addr add eth1.500 10.168.0.3/24 dev eth1.500
+sudo route del default gw 20.0.0.1
+sudo route add default gw 10.168.0.1
+```
+* Can ping to 8.8.8.8
+* Can ping to 10.169.0.254
 
 ## 6 dynamic service VM add and remove (XOS required)
 Run `make vtn` and `make cord`, **flow counts: 25/16**
