@@ -118,8 +118,8 @@ sudo route del default gw 20.0.0.1
 sudo route add default gw 10.168.0.1
 ```
 Flow count: 19/25
-* Can ping to 8.8.8.8
-* Can ping to 10.169.0.254
+* Can ping to 8.8.8.8 from `vsg-01`
+* Can ping to 10.169.0.254 from `vsg-01`
 
 ## 6 dynamic service VM add and remove (XOS required)
 Run `make vtn` and `make cord`, **flow counts: 25/16**
