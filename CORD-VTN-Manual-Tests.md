@@ -9,10 +9,10 @@ neutron subnet-create net-public 20.0.0.0/24
 neutron net-create net-management
 neutron subnet-create net-management 172.27.0.0/24
 
-nova boot --flavor 2 --image ubuntu-14.04-server-cloudimg-amd64 --user-data passwd.data --nic net-id=net-A net-A-01
-nova boot --flavor 2 --image ubuntu-14.04-server-cloudimg-amd64 --user-data passwd.data --nic net-id=net-A net-A-02
-nova boot --flavor 2 --image ubuntu-14.04-server-cloudimg-amd64 --user-data passwd.data --nic net-id=net-B net-B-01
-nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --nic net-id=net-public --nic net-id=net-management net-public-01
+nova boot --flavor 2 --image ubuntu-14.04-server-cloudimg-amd64 --user-data passwd.data --nic net-id=[net-A-UUID] net-A-01
+nova boot --flavor 2 --image ubuntu-14.04-server-cloudimg-amd64 --user-data passwd.data --nic net-id=[net-A-UUID] net-A-02
+nova boot --flavor 2 --image ubuntu-14.04-server-cloudimg-amd64 --user-data passwd.data --nic net-id=[net-B-UUID] net-B-01
+nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --nic net-id=[net-public-UUID] --nic net-id=[net-management-UUID] net-public-01
 ```
 
 ### Basic VTN
