@@ -20,15 +20,15 @@ nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --n
 * **Created net-B-01: 26/29**
 * **Created net-public-01: 37/32**
 
-### Basic VTN
+### 1 basic tenant network test
 1. Can ping between net-A-01 and net-A-02
 2. Can’t ping between net-A-01 and net-B-01
 
-### Local management and public network
+### 2 local management and public network test
 1. Can ping to management IP of net-public-01 from the host compute machine
 2. Can ping 8.8.8.8 from net-public-01
 
-### Service Dependency
+### 3 service dependency test
 Create service dependency between net-A and net-B
 ```
 curl -X POST -u onos:rocks http://$OC1:8181/onos/cordvtn/service-dependency/[net-B-UUID]/[net-A-UUID]/b
@@ -47,17 +47,17 @@ curl -X DELETE -u onos:rocks http://$OC1:8181/onos/cordvtn/service-dependency/[n
 1. Can’t ping between net-A-01 and net-B-01
 2. Ping 192.168.0.1 from net-B-01 and the remaining net-A VM can’t get the icmp request
 
-### Flow rule removes
+### 4 flow rule removing test
 1. Remove all VMs
 2. Check the rule count on `br-int` is 16
 
-### vSG
+### 5 vSG test (XOS required)
 Make the vSG test environment like the following figure in the compute node.
 [add figure]
 
 
 
-## Service dependency with XOS: dynamic service VM add and remove
+## 6 dynamic service VM add and remove (XOS required)
 Run `make vtn` and `make cord`, **flow counts: 25/16**
 Login to the `xos_ui` container on the XOS machine and run the following command.
 ```
