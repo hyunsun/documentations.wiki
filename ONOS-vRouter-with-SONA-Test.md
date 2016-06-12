@@ -134,7 +134,7 @@ hyunsun@gateway$ sudo ovs-vsctl show
 ## Step 3
 Now create a dummy container, connect it to `br-int` and assign an IP address of `192.168.0.0/24` range. This range can be the `floating IP range` later in SONA.
 ```
-hyunsun@gateway$ sudo docker run --privileged --name ubuntu --net='none' -i -t ubuntu:14.04 /bin/bash
+hyunsun@gateway$ sudo docker run --privileged --name ubuntu --net='none' -d -t ubuntu:14.04 /bin/bash
 hyunsun@gateway$ sudo ./pipework br-int -i eth0 ubuntu 192.168.0.3/24
 hyunsun@gateway$ sudo docker exec -i -t ubuntu /bin/bash
 root@6c0fe7d21f81:/# ifconfig
