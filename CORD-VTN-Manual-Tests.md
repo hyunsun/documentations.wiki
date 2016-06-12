@@ -15,10 +15,10 @@ nova boot --flavor 2 --image ubuntu-14.04-server-cloudimg-amd64 --user-data pass
 nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --nic net-id=[net-public-UUID] --nic net-id=[net-management-UUID] net-public-01
 ```
 **Flow counts**
-**1. Created net-A-01: 19/22**
-**2. Created net-A-02: 23/23**
-**3. Created net-B-01: 26/29**
-**4. Created net-public-01: 37/32**
+* **1. Created net-A-01: 19/22**
+* **2. Created net-A-02: 23/23**
+* **3. Created net-B-01: 26/29**
+* **4. Created net-public-01: 37/32**
 
 ### Basic VTN
 1. Can ping between net-A-01 and net-A-02
