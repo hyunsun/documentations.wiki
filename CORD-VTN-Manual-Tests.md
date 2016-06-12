@@ -76,7 +76,7 @@ Check test VMs are created.
 ```
 **Flow count: 39/34**
 
-Add one more VM to "two_access" network manually.
+Add one more VM to `two_access` network manually.
 ```
 nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --nic net-id=[two_access-UUID] mysite_two-4
 ```
