@@ -8,6 +8,7 @@ sudo ip link set veth1 up
 sudo brctl addif fabric veth1
 sudo brctl addif fabric eth1
 sudo ip link set address 00:00:00:00:00:01 dev fabric
+sudo ip link set address 00:00:00:00:00:01 dev eth1
 sudo ip address add 20.0.0.1/24 dev fabric
 sudo iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
 ```
