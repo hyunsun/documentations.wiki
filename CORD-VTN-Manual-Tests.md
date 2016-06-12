@@ -16,6 +16,11 @@ nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --n
 ```
 
 ### Basic VTN
+Flow count
+1. Created net-A-01: 19/22
+2. Created net-A-02: 23/23
+3. Created net-B-01: 26/29
+
 1. Can ping between net-A-01 and net-A-02
 2. Can’t ping between net-A-01 and net-B-01
 
