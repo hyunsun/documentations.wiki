@@ -3,6 +3,8 @@
 ```
 sudo brctl addbr fabric
 sudo ip link add veth0 type veth peer name veth1
+sudo ip link set veth0 up
+sudo ip link set veth1 up
 sudo brctl addif fabric veth1
 sudo brctl addif fabric eth1
 sudo ip link set address 00:00:00:00:00:01 dev fabric
