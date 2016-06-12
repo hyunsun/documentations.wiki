@@ -37,7 +37,6 @@ Flow counts: 40/36
 
 1. Can ping between net-A-01 and net-B-01
 2. `tcpdump -i eth0 icmp` on net-A-01 and net-A-02, ping 192.168.0.1 from net-B-01, one of net-A VMs gets icmp request
-3. Remove the net-A VM which gets the icmp request, and check the other net-A VM gets the icmp request now (it only works with XOS)
 
 Remove service dependency
 ```
@@ -52,15 +51,34 @@ Flow counts: 33/31
 1. Remove all VMs
 2. Check the rule count on `br-int` is 16
 
-### With XOS
-1. Check the rule count after `make cord`
-36/22
-2. Login to the vSG VM and then vSG container
+### vSG
+Make the vSG test environment like the following figure in the compute node.
+[add figure]
 
 
-Create service dependency
+
+## Service dependency with XOS: dynamic service VM add and remove
+Run `make vtn` and `make cord`, flow counts: 25/16
+Login to the `xos_ui` container on the XOS machine and run the following command.
 ```
-docker-compose -f docker-compose-bootstrap.yml run xos python /opt/xos/tosca/run.py padmin@vicci.org /opt/xos/tosca/samples/vtn-service-chain.yaml
+python /opt/xos/tosca/run.py padmin@vicci.org /opt/xos/tosca/samples/vtn-service-chain.yaml
 ```
-2. Check the rule count after make service dependency
-54/44
+Check test VMs are created.
+```
+# nova list --all-tenants
++--------------------------------------+--------------+--------+------------+-------------+---------------------------------------------------+
+| ID                                   | Name         | Status | Task State | Power State | Networks                                          |
++--------------------------------------+--------------+--------+------------+-------------+---------------------------------------------------+
+| 4f5e4e25-3d84-41a9-9a47-25d88b4de65f | mysite_one-2 | ACTIVE | -          | Running     | management=172.27.0.4; one_access=10.0.3.2        |
+| b893273d-ff15-4467-87a3-1171e4a3969e | mysite_two-3 | ACTIVE | -          | Running     | management=172.27.0.3; two_access=10.0.4.2        |
+| 46504f0a-61a6-4201-a5b9-19614499bba5 | mysite_vsg-1 | ACTIVE | -          | Running     | management=172.27.0.2; mysite_vsg-access=10.0.2.2 |
++--------------------------------------+--------------+--------+------------+-------------+---------------------------------------------------+
+```
+Flow count: 39/34
+
+Add one more VM to "two_access" network manually.
+```
+nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --nic net-id=[two_access-UUID] mysite_two-4
+```
+1. `tcpdump -i eth0 icmp` on `mysite_two-3` and `mysite_two-4`, ping `10.0.4.1` from `mysite_one-2`, check one of the access one network VM gets the icmp request
+2. Remove the access one VM which gets the icmp request, and check the other access one VM gets the icmp request
