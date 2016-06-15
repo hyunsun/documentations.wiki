@@ -33,7 +33,7 @@ router bgp 65100
   neighbor 172.18.0.101 ebgp-multihop
   neighbor 172.18.0.101 timers connect 5
   neighbor 172.18.0.101 advertisement-interval 5
-  neighbor neighbor-ip default-originate
+  neighbor 172.18.0.101 default-originate
 !
 log file /var/log/quagga/bgpd.log
 ```
@@ -195,7 +195,7 @@ onos> app activate org.onosproject.vrouter
 
 ## Step 4 테스트 컨테이너 생성
 ```
-sudo docker run --privileged --name ubuntu --net='none' -i -t ubuntu:14.04 /bin/bash
+sudo docker run --privileged --name ubuntu --net='none' -d -t ubuntu:14.04 /bin/bash
 sudo ./pipework br-int -i eth0 ubuntu 192.168.0.3/24
 > route add default gw 192.168.0.101
 > ping 8.8.8.8 —> 성공해야 함
