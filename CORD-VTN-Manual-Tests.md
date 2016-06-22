@@ -88,7 +88,7 @@ sudo ip addr add 10.168.0.1/24 dev fabric
 ```
 Add a container(with `vlan` package installed) which roles as an OLT device and install `vlan`, add vlan interface with tag `222` and assign IP.
 ```
-sudo docker run --privileged --cap-add=ALL -d -v /dev:/dev -v /lib/modules:/lib/modules --name ubuntu -t vlan /bin/bash
+sudo docker run --privileged --cap-add=ALL -d -v /dev:/dev -v /lib/modules:/lib/modules --name olt -t vlan /bin/bash
 sudo ./pipework fabric -i eth1 ubuntu 10.168.0.254/24
 sudo docker exec -d ubuntu modprobe 8021q
 sudo docker exec -d ubuntu vconfig add eth1 222
@@ -103,7 +103,7 @@ nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --n
 neutron port-update [port-UUID] --allowed-address-pairs type=dict list=true ip_address=10.168.0.3,mac_address=00:00:00:00:00:10
 ```
 
-Login to the vSG VM and install `vlan` packag, add VLAN interfaces, assign IPs to the intefaces, and change the default gateway to `10.168.0.1`.
+Login to the vSG VM and install `vlan` package, add VLAN interfaces, assign IPs to the interfaces, and change the default gateway to `10.168.0.1`.
 ```
 sudo apt-get update
 sudo apt-get install vlan
@@ -121,7 +121,45 @@ Flow count: 19/25
 * Can ping to 8.8.8.8 from `vsg-01`
 * Can ping to 10.169.0.254 from `vsg-01`
 
-## 6 dynamic service VM add and remove (XOS required)
+## 6 Access agent test
+Use the OLT device container in the previous test. Create another container for access agent and add one interface to `br-mgmt` and the other to `br-int`.
+```
+sudo docker run --privileged --cap-add=ALL -d --name access-agent -t ubuntu:14.04 /bin/bash
+sudo ./pipework br-mgmt -i eth1 access-agent 10.10.10.100/24
+sudo ./pipework br-int -i eth2 access-agent 10.168.0.100/24 00:00:00:00:02:22
+```
+
+Push access agent config to ONOS.
+```
+{
+        "devices": {
+                "of:0000000000000001": {
+                        "accessAgent": {
+                                "olts": {
+                                        "of:0000000000000011/1": "00:00:00:00:00:11",
+                                        "of:0000000000000011/2": "00:00:00:00:00:12"
+                                },
+                                "mac": "00:00:00:00:01:11",
+                                "vtn-location": "of:0000000000000001/4"
+                        }
+                },
+                "of:0000000000000002": {
+                        "accessAgent": {
+                                "olts": {
+                                        "of:0000000000000022/1": "00:00:00:00:00:11",
+                                        "of:0000000000000022/2": "00:00:00:00:00:12"
+                                },
+                                "mac": "00:00:00:00:02:22",
+                                "vtn-location": "of:0000000000000002/14"
+                        }
+                }
+        }
+}
+```
+* Can ping to ONOS instance with management IP address
+* Can hping to OLT device container's eth1 MAC address
+
+## 7 dynamic service VM add and remove (XOS required) test
 Run `make vtn` and `make cord`, **flow counts: 25/16**
 Login to the `xos_ui` container on the XOS machine and run the following command.
 ```
