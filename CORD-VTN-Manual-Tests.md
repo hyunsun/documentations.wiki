@@ -98,6 +98,7 @@ sudo docker exec -d ubuntu ip addr add 10.169.0.254/24 dev eth1.222
 Create a network with the name including `vsg` and a port with port name `stag-222` for the network, and then create a VM with the port and public network. Update port with vSG WAN IP.
 ```
 neutron net-create net-vsg
+neutron subnet-create net-vsg 10.0.0.0/24
 neutron port-create [net-vsg-UUID] --name stag-222
 nova boot --flavor 2 --image trusty-server-multi-nic --user-data passwd.data --nic net-id=[net-public-UUID] --nic port-id=[port-stag222-UUID] vsg-01
 neutron port-update [port-UUID] --allowed-address-pairs type=dict list=true ip_address=10.168.0.3,mac_address=00:00:00:00:00:10
@@ -112,8 +113,8 @@ sudo vconfig add eth1 222
 sudo vconfig add eth1 500
 sudo ip link set eth1.222 up
 sudo ip link set eth1.500 up
-sudo ip addr add eth1.222 10.169.0.3/24 dev eth1.222
-sudo ip addr add eth1.500 10.168.0.3/24 dev eth1.500
+sudo ip addr add 10.169.0.3/24 dev eth1.222
+sudo ip addr add 10.168.0.3/24 dev eth1.500
 sudo route del default gw 20.0.0.1
 sudo route add default gw 10.168.0.1
 ```
