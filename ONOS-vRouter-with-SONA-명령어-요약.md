@@ -113,7 +113,7 @@ Quagga Container 생성
 sudo docker exec -i -t router-compute-01 /bin/bash
 > route del default gw 172.17.0.1
 > route add -host 10.203.255.221(onos IP) gw 172.17.0.1
-> ip add add 192.168.0.101/24 dev eth1
+> ip addr add 192.168.0.101/24 dev eth1
 ```
 Quagga 접속해서 동작 확인
 ```
