@@ -79,7 +79,7 @@ sudo ovs-vsctl add-port br-router veth3
 `volumes/quagga/zebra.conf` 생성
 ```
 !
-hostname router-compute-01
+hostname gateway-01
 password zebra
 !
 fpm connection ip 10.203.255.221(onos IP) port 2620
@@ -92,7 +92,7 @@ fpm connection ip 10.203.255.221(onos IP) port 2620
 ! BGPd sample configuration file
 !
 !
-hostname router-compute-01
+hostname gateway-01
 password zebra
 !
 router bgp 65101
@@ -109,42 +109,11 @@ log file /var/log/quagga/bgpd.log
 
 Quagga Container 생성
 ```
-./run.sh router-compute-01 172.18.0.101/24 00:00:00:00:01:01 br-router
-sudo docker exec -i -t router-compute-01 /bin/bash
+./run.sh gateway-01 172.18.0.101/24 00:00:00:00:01:01 br-router
+sudo docker exec -i -t gateway-01 /bin/bash
 > route del default gw 172.17.0.1
 > route add -host 10.203.255.221(onos IP) gw 172.17.0.1
 > ip addr add 192.168.0.101/24 dev eth1
-```
-Quagga 접속해서 동작 확인
-```
-telnet 172.18.0.101 2601
-> sh ip route
-router-compute-01> sh ip route
-Codes: K - kernel route, C - connected, S - static, R - RIP,
-       O - OSPF, I - IS-IS, B - BGP, A - Babel,
-       > - selected route, * - FIB route
-
-B>* 0.0.0.0/0 [20/0] via 172.18.0.100, eth1, 00:20:25
-C>* 127.0.0.0/8 is directly connected, lo
-K>* 10.203.255.221/32 via 172.17.0.1, eth0
-C>* 172.17.0.0/16 is directly connected, eth0
-C>* 172.18.0.0/24 is directly connected, eth1
-C>* 192.168.0.0/24 is directly connected, eth1
-```
-
-Router 노드 Quagga에서도 아래 결과가 보여야 함
-```
-telnet 172.18.0.100 2601
-router-ex> sh ip route
-Codes: K - kernel route, C - connected, S - static, R - RIP,
-       O - OSPF, I - IS-IS, B - BGP, A - Babel,
-       > - selected route, * - FIB route
-
-K>* 0.0.0.0/0 via 172.17.0.1, eth0
-C>* 127.0.0.0/8 is directly connected, lo
-C>* 172.17.0.0/16 is directly connected, eth0
-C>* 172.18.0.0/24 is directly connected, eth1
-B>* 192.168.0.0/24 [20/0] via 172.18.0.101, eth1, 00:17:57
 ```
 
 ## Step 3 ONOS vRouter
@@ -197,7 +166,40 @@ sudo ovs-vsctl set-controller br-router tcp:10.203.255.221:6653
 onos> app activate org.onosproject.vrouter
 ```
 
-## Step 4 테스트 컨테이너 생성
+## Step 4 Quagga + vRouter 동작 확인
+GW 노드의 Quagga 접속해서 동작 확인
+```
+telnet 172.18.0.101 2601
+> sh ip route
+gateway-01> sh ip route
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, A - Babel,
+       > - selected route, * - FIB route
+
+B>* 0.0.0.0/0 [20/0] via 172.18.0.100, eth1, 00:20:25
+C>* 127.0.0.0/8 is directly connected, lo
+K>* 10.203.255.221/32 via 172.17.0.1, eth0
+C>* 172.17.0.0/16 is directly connected, eth0
+C>* 172.18.0.0/24 is directly connected, eth1
+C>* 192.168.0.0/24 is directly connected, eth1
+```
+
+Router 노드 Quagga에서도 아래 결과가 보여야 함
+```
+telnet 172.18.0.100 2601
+router-ex> sh ip route
+Codes: K - kernel route, C - connected, S - static, R - RIP,
+       O - OSPF, I - IS-IS, B - BGP, A - Babel,
+       > - selected route, * - FIB route
+
+K>* 0.0.0.0/0 via 172.17.0.1, eth0
+C>* 127.0.0.0/8 is directly connected, lo
+C>* 172.17.0.0/16 is directly connected, eth0
+C>* 172.18.0.0/24 is directly connected, eth1
+B>* 192.168.0.0/24 [20/0] via 172.18.0.101, eth1, 00:17:57
+```
+
+## Step 5 테스트 컨테이너 생성
 ```
 sudo docker run --privileged --name ubuntu --net='none' -d -t ubuntu:14.04 /bin/bash
 sudo ./pipework br-int -i eth0 ubuntu 192.168.0.3/24
