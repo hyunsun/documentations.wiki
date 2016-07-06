@@ -206,6 +206,7 @@ B>* 192.168.0.0/24 [20/0] via 172.18.0.101, eth1, 00:17:57
 ```
 sudo docker run --privileged --name ubuntu --net='none' -d -t ubuntu:14.04 /bin/bash
 sudo ./pipework br-int -i eth0 ubuntu 192.168.0.3/24
+sudo docker exec -i -t ubuntu /bin/bash
 > route add default gw 192.168.0.101
 > ping 8.8.8.8 —> 성공해야 함
 ```
