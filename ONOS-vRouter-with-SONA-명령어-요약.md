@@ -1,5 +1,7 @@
 https://github.com/hyunsun/documentations/wiki/Quagga-with-Docker-and-Open-vSwitch 참고하여 run.sh 스크립트와 quagga-fpm 이미지 다운로드
 
+![](https://wiki.onosproject.org/download/attachments/10551354/Screen%20Shot%202016-06-02%20at%202.17.45%20PM.png?version=1&modificationDate=1464902302073&api=v2)
+
 # Router Node
 ## Step 1 브릿지
 ```
