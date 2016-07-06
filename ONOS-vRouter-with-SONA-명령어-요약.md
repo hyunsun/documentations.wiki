@@ -159,13 +159,15 @@ network config 파일 생성
 }
 ```
 ONOS를 `ONOS_APPS=drivers,openflow,vrouter` 앱만 활성화 시켜서 실행.
-ONOS packaging 시에 위 컨피그를 포함시켜도 되고, ONOS 실행 후 위 컨피그를 아래 명령으로 푸시해도 됨.
+ONOS 패키징 시에 위 컨피그를 포함시켜도 되고, ONOS 실행 후 위 컨피그를 아래 명령으로 푸시해도 됨.
 ```
 onos-netcfg $OC1 network-cfg.json
 ```
 Quagga 컨텐이너나 인터페이스 재 생성으로 port 번호가 변경되는 경우 network config 수정한 다음 위 명령을 이용해 다시 push.
-관련 버그: device driver는 항상 최초 등록된 것으로 동작하고 OVS 스위치의 경우 기본 driver는 `ovs`라는 점에 주의.
-vRouter는 `softrouter` driver를 사용해야 하기 때문에 driver 설정이 포함된 network config를 패키징 시에 포함시킬 것을 권장.
+관련 버그: device driver는 항상 최초 등록된 것으로 동작하고 OVS 스위치의 경우 기본 driver는 `ovs`라는 점에 주의. vRouter는 softrouter driver를 사용해야 하기 때문에 driver 설정이 포함된 network config를 패키징 시에 포함시킬 것을 권장. 어쨌든, ONOS에서 netcfg 명령으로 br-router의 device driver가 softrouter로 등록된 것을 확인한 후 GW 노드에서 아래의 명령을 실행해서 br-router와 ONOS 사이에 OF 세션을 생성.
+```
+sudo ovs-vsctl set-controller br-router tcp:10.203.255.221:6653
+```
 
 ## Step 4 Quagga + vRouter 동작 확인
 GW 노드의 Quagga 접속해서 동작 확인
