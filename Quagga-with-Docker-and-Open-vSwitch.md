@@ -41,7 +41,7 @@ hostname router
 password zebra
 !
 router bgp 65100
-  bgp router-id 10.18.0.1
+  bgp router-id 172.18.0.1
   timers bgp 3 9
   neighbor 172.18.0.254 remote-as 65101
   neighbor 172.18.0.254 ebgp-multihop
