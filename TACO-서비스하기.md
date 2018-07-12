@@ -424,7 +424,7 @@ ingress-error-pages-7cb55fcbdd-k8tbj           1/1       Running       0        
 [centos@hyunsun-deployer ~]$ curl -I http://10.10.10.254/v3 -H "Host: keystone"
 HTTP/1.1 200 OK
 ```
-그런데 pod에 문제가 생긴 것이 아니라 노드에 장애가 생긴 경우에는 어떨까요? 이 경우에도 Ingress pod가 다른 노드로 금방 옮겨 갈까요? 안타깝게도 그렇지 않습니다. K8S는 `--node-monitor-grace-period` 동안 상태 업데이트가 없는 경우에 노드가 다운됐다고 판단하고, 다시 `--pod-eviction-timeout` 동안 기다렸다가 장애가 난 노드에 존재하는 pod들을 정상적인 다른 노드로 이동시킵니다. 이 시간은 기본 설정으로 약 6분에 가깝기 때문에 서비스 장애로 이어질 수 있습니다. 그렇다고 이 시간을 짧게 단축시키면 다른 부작용이 발생할 수 있습니다. 때문에 이 VIP 기능을 제대로 사용하는 방법은 Ingress pod를 `DaemonSet`으로 하나 이상 띄운 다음 그림처럼 앞 단의 라우터에서 ECMP로 멀티 패스 라우팅을 하는 것입니다.
+그런데 pod에 문제가 생긴 것이 아니라 노드에 장애가 생긴 경우에는 어떨까요? 이 경우에도 Ingress pod가 다른 노드로 금방 옮겨 갈까요? 안타깝게도 그렇지 않습니다. K8S는 `--node-monitor-grace-period` 동안 상태 업데이트가 없는 경우에 노드가 다운됐다고 판단하고, 다시 `--pod-eviction-timeout` 동안 기다렸다가 장애가 난 노드에 존재하는 pod들을 정상적인 다른 노드로 이동시킵니다. 이 시간은 기본 설정으로 약 6분에 가깝기 때문에 서비스 장애로 이어질 수 있습니다. 그렇다고 이 시간을 짧게 단축시키면 다른 부작용이 발생할 수 있습니다. 때문에 이 VIP 기능을 제대로 사용하기 위해서는 `calico` CNI를 사용하는 경우 Ingress pod를 `DaemonSet`으로 하나 이상 띄운 다음 그림처럼 노드에서 BGP peering을 맺고 있는 앞 단의 라우터에게 BGP를 이용해 VIP 라우팅 정보를 제공하고 라우터에서 VIP에 대해 ECMP로 멀티 패스를 제공하는 것입니다.
 ```
 $ helm upgrade ingress openstack-helm/ingress \
   --namespace=openstack \
