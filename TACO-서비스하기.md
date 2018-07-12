@@ -145,7 +145,7 @@ KUBE-SEP-L7QHG36UK5BTPDQX  all  --  anywhere   anywhere             /* openstack
 ```
 그러면 과연 NodePort로 TACO를 외부에 서비스 할 수 있을까요? 그러기 위해서는 몇 가지 고려해야 할 점이 남아 있습니다. 단순히 특정 노드에 퍼블릭 IP를 할당한 다음 NodePort로 외부에 서비스를 한다면, 그 노드에 장애가 발생하는 순간부터 서비스가 단절될 것입니다. 때문에 노드와 서비스의 상태를 모니터링해서 외부 사용자의 트래픽을 정상 노드로 포워딩 해 줄 `로드 발란서`가 앞 단에 필요합니다.
 
-[그림 추가, LB + NodePort]
+![](https://raw.githubusercontent.com/sktelecom-oslab/Virtualization-Software-Lab/hyunsun/assets/img/hyunsun/hyunsun-img-01.jpeg)
 
 그런데 이 경우 로드 발란서가 외부로부터 유입되는 트래픽을 매우 세련된 방식으로 분산시켜 줄 것이기 때문에 노드에서 다시 3개의 keystone-api pod 중 하나를 랜덤하게 선택하는 기초적인 로드 분산 작업은 불필요해 보입니다. 예를 들어, 로드 발란서에 의해 1차적으로 `ctrl-1:30500`으로 전달 된 패킷의 2/3 가량은 다시 ctrl-2나 ctrl-3에 있는 keystone-api pod로 포워딩될 것입니다. 로컬에 keystone-api pod가 있는데도 불구하고 말이죠. 이런 불필요한 홉을 제거하기 위해서 NodePort로 들어온 패킷에 대해 무조건 로컬에 실행 중인 pod로 포워딩하는 옵션을 활성해 해 주는 것이 효과적입니다.
 ```
@@ -436,11 +436,11 @@ $ helm upgrade ingress openstack-helm/ingress \
   --set deployment.type=DaemonSet
 ```
 
-[그림 추가, BGP VIP 사용 시나리오]
+![](https://raw.githubusercontent.com/sktelecom-oslab/Virtualization-Software-Lab/hyunsun/assets/img/hyunsun/hyunsun-img-02.jpeg)
 
 위와 같은 라우팅 설정이 어려운 환경을 위해 `keepalived` 컨테이너를 Ingress pod에 추가해 VRRP로 VIP를 관리하는 패치가 리뷰 중이니 곧 사용 가능해 질 것으로 기대하고 있습니다.
 
-[그림 추가, keepalived VIP 사용 시나리오]
+![](https://raw.githubusercontent.com/sktelecom-oslab/Virtualization-Software-Lab/hyunsun/assets/img/hyunsun/hyunsun-img-03.jpeg)
 
 마지막으로, 초반에 그냥 넘어갔던 `openstack-ingress`라는 이름의 Ingress 리소스를 살펴볼 차례입니다. 우리가 띄운 Ingress 컨트롤러의 실행 옵션을 자세히 보면 `--watch-namespace openstack --ingress-class=nginx` 설정이 포함되어 있습니다. 첫 번째 옵션은 openstack 네임스페이스에 생성되는 Ingress만 서비스하라는 뜻이고, 두 번째 옵션은 Ingress class가 nginx인 Ingress만 서비스하라는 뜻입니다. 다시 말해, 우리가 띄운 Ingress 컨트롤러는 openstack 네임스페이스에 생성된 Ingress class가 nginx인 Ingress만 처리하고 그 외의 Ingress에 대해서는 무시합니다.
 ```
@@ -479,7 +479,7 @@ spec:
 ```
 `openstack-ingress`는 아래 그림처럼 Ingress 컨트롤러를 계층적으로 구성할 때 오픈스택 서비스로 들어오는 트래픽(호스트가 `*.openstack.svc.cluster.local`)을 openstack 네임스페이스 전용 nginx로 보내기 위해 만들어 둔 것입니다. 이 경우 외부로부터 유입되는 트래픽을 일차적으로 수용하는 것은 가장 상위의 Ingress 컨트롤러가 제어하는 nginx기 때문에 VIP는 여기에 붙여주는 것이 좋겠죠. 오픈스택을 포함한 특정 네임스페이스 전용 Ingress 컨트롤러는 더 이상 외부에서 직접 노드 IP를 통해 접근할 필요가 없기 때문에 `hostNetwork` 설정 또한 비활성화 시켜줍니다. 이런 구성은 클러스터 내에 오픈스택 외에 다른 서비스도 혼재 할 때 유용해 보입니다.
 
-[그림 추가, 계층 구조의 ingress]
+![](https://raw.githubusercontent.com/sktelecom-oslab/Virtualization-Software-Lab/hyunsun/assets/img/hyunsun/hyunsun-img-04.jpeg)
 
 간단히 테스트 해 보겠습니다. 기존에 설치했던 Ingress는 깔끔하게 삭제하고, 아래처럼 Ingress 컨트롤러를 `cluster` 모드로 하나 `namespace` 모드로 하나 총 두 개 띄우겠습니다. VIP에 대한 라우팅 설정이 불가능한 환경에서는 `deployment.type=DaemonSet` 부분을 빼고 시험하시기 바랍니다. 배포가 완료되면 아래처럼 클러스터 밖에서 VIP로 접근이 가능한지 확인해 봅니다. 이 때, 호스트 명은 기존처럼 `keystone`만 써서는 안 되고 `keystone.openstack.svc.cluster.local`로 써 줘야 `openstack-ingress` Ingress에서 설정한 룰에 매칭이 되어 openstack 네임스페이스 전용 nginx로 요청이 전달될 수 있습니다.
 ```
