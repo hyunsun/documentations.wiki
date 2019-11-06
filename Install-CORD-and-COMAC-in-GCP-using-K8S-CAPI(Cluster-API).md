@@ -471,6 +471,9 @@ machinedeployment.cluster.x-k8s.io "comac-md-0" deleted
 
 # Delete cluster
 $ kubectl delete cluster comac
+
+# Delete management cluster
+$ kind delete clusters --name=clusterapi
 ```
 
 # References
