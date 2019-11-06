@@ -3,7 +3,7 @@
 
 * Create Cloud NAT gateway: https://cloud.google.com/nat/docs/using-nat#create_nat
 
-# Prerequisites
+# Prerequisites (one-time from your Dev machine)
 Following tools are required in your development machine to use CAPI and GCP provider. Here, I used `kind` to create CAPI management cluster. `packer` and `ansible` are required to build VM image.
 * gcloud
 * docker
