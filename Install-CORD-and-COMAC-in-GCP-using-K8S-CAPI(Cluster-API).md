@@ -231,6 +231,7 @@ KubeDNS is running at https://127.0.0.1:51537/api/v1/namespaces/kube-system/serv
 $ git clone https://github.com/kubernetes-sigs/cluster-api-provider-gcp.git
 $ cd cluster-api-provider-gcp
 $ export CLUSTER_NAME=comac
+$ export KUBERNETES_VERSION=v1.15.3
 $ ./examples/generate.sh
 $ ll examples/_out/
 total 328
@@ -265,29 +266,7 @@ spec:
     scheduler:
       extraArgs:
         feature-gates: SCTPSupport=True     # added for COMAC
-    kubernetesVersion: v1.15.3              # changed from v1.16.2 to v1.15.3 for COMAC
-
 ...
-
-apiVersion: cluster.x-k8s.io/v1alpha3
-kind: Machine
-metadata:
-  labels:
-    cluster.x-k8s.io/control-plane: "true"
-  name: comac-controlplane-0
-  namespace: default
-spec:
-  bootstrap:
-    configRef:
-      apiVersion: bootstrap.cluster.x-k8s.io/v1alpha2
-      kind: KubeadmConfig
-      name: comac-controlplane-0
-  clusterName: comac
-  infrastructureRef:
-    apiVersion: infrastructure.cluster.x-k8s.io/v1alpha3
-    kind: GCPMachine
-    name: comac-controlplane-0
-  version: v1.15.3                            # changed from v1.16.2 to v1.15.3 for COMAC
 ```
 
 ### Create cluster
