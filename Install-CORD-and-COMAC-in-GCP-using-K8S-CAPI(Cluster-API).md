@@ -229,7 +229,39 @@ KubeDNS is running at https://127.0.0.1:51537/api/v1/namespaces/kube-system/serv
 ### Generate manifests
 ```shell
 $ git clone https://github.com/kubernetes-sigs/cluster-api-provider-gcp.git
-$ cd cluster-api-provider-gcp
+
+# Create COMAC specific configuration for control plane
+$ cd cluster-api-provider-gcp/examples/controlplane
+$ cat >> kustomizecomac.yaml << EOF
+drwxr-xr-x  7 hyunsun  staff    224 Nov  6 15:05 controlplane
+apiVersion: bootstrap.cluster.x-k8s.io/v1alpha2
+kind: KubeadmConfig
+metadata:
+  name: ${CLUSTER_NAME}-controlplane-0
+spec:
+  clusterConfiguration:
+    apiServer:
+      extraArgs:
+        feature-gates: SCTPSupport=True
+        service-node-port-range: 2000-36767
+    scheduler:
+      extraArgs:
+        feature-gates: SCTPSupport=True
+EOF
+
+# Update kustomization.yaml to apply the above config
+$ vi kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: default
+resources:
+- controlplane.yaml
+configurations:
+- kustomizeconfig.yaml
+patchesStrategicMerge:
+- kustomizeversions.yaml
+- kustomizecomac.yaml  # add this line
+
 $ export CLUSTER_NAME=comac
 $ export KUBERNETES_VERSION=v1.15.3
 $ ./examples/generate.sh
@@ -241,32 +273,6 @@ drwxrwxr-x 7 hyunsun hyunsun   4096 Nov  4 03:00 ../
 -rw-rw-r-- 1 hyunsun hyunsun  11924 Nov  4 03:00 controlplane.yaml
 -rw-rw-r-- 1 hyunsun hyunsun   4340 Nov  4 03:00 machinedeployment.yaml
 -rw-rw-r-- 1 hyunsun hyunsun 295732 Nov  4 03:00 provider-components.yaml
-```
-
-### Edit generated manifests
-```yaml
-$ vi controlplane.yaml
-apiVersion: bootstrap.cluster.x-k8s.io/v1alpha2
-kind: KubeadmConfig
-metadata:
-  name: comac-controlplane-0
-  namespace: default
-spec:
-  clusterConfiguration:
-    apiServer:
-      extraArgs:
-        cloud-provider: gce
-        feature-gates: SCTPSupport=True      # added for COMAC
-        service-node-port-range: 2000-36767  # added for COMAC
-      timeoutForControlPlane: 20m
-    controllerManager:
-      extraArgs:
-        allocate-node-cidrs: "false"
-        cloud-provider: gce
-    scheduler:
-      extraArgs:
-        feature-gates: SCTPSupport=True     # added for COMAC
-...
 ```
 
 ### Create cluster
