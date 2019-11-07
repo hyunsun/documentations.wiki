@@ -104,10 +104,6 @@ curl -s https://api.github.com/repos/kubernetes-sigs/kustomize/releases |\
 tar xzf ./kustomize_v*_${opsys}_amd64.tar.gz
 sudo mv ./kustomize /usr/local/bin/kustomize
 kustomize version
-
-# Install envsubst
-brew install gettext
-brew link --force gettext 
 ```
 
 ### Install kubectl
@@ -169,6 +165,12 @@ ansible —version
 **Mac**
 ```shell
 brew install ansible
+```
+
+### Install envsubst (Mac only)
+```shell
+brew install gettext
+brew link --force gettext 
 ```
 
 ### Build VM image
@@ -233,6 +235,9 @@ KubeDNS is running at https://127.0.0.1:51537/api/v1/namespaces/kube-system/serv
 ### Generate manifests
 ```shell
 $ git clone https://github.com/kubernetes-sigs/cluster-api-provider-gcp.git
+$ export GOOGLE_APPLICATION_CREDENTIALS=/Users/hyunsun/Work/clusterapi/comac-8f4fd71c622e.json
+$ export GCP_REGION=us-west1
+$ export GCP_PROJECT=comac
 $ export CLUSTER_NAME=comac
 $ export KUBERNETES_VERSION=v1.15.3
 $ ./examples/generate.sh
@@ -261,6 +266,34 @@ spec:
     scheduler:
       extraArgs:
         feature-gates: SCTPSupport=True
+---
+apiVersion: bootstrap.cluster.x-k8s.io/v1alpha2
+kind: KubeadmConfig
+metadata:
+  name: ${CLUSTER_NAME}-controlplane-1
+spec:
+  clusterConfiguration:
+    apiServer:
+      extraArgs:
+        feature-gates: SCTPSupport=True
+        service-node-port-range: 2000-36767
+    scheduler:
+      extraArgs:
+        feature-gates: SCTPSupport=True
+---
+apiVersion: bootstrap.cluster.x-k8s.io/v1alpha2
+kind: KubeadmConfig
+metadata:
+  name: ${CLUSTER_NAME}-controlplane-2
+spec:
+  clusterConfiguration:
+    apiServer:
+      extraArgs:
+        feature-gates: SCTPSupport=True
+        service-node-port-range: 2000-36767
+    scheduler:
+      extraArgs:
+        feature-gates: SCTPSupport=True
 EOF
 
 $ cat >> kustomization.yaml << EOF
@@ -272,7 +305,7 @@ patchesStrategicMerge:
   - kustomizecomac.yaml
 EOF
 
-$ kustomize build . | envsubst >> controlplane.yaml
+$ kustomize build . | envsubst > controlplane.yaml
 ```
 
 ### Create cluster
