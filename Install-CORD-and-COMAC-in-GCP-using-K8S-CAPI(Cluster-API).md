@@ -229,7 +229,7 @@ Kubernetes master is running at https://127.0.0.1:51537
 KubeDNS is running at https://127.0.0.1:51537/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
 ```
 
-# Create K8S cluster manifests with GCP provider
+# Create K8S cluster manifests
 ### Generate manifests
 ```shell
 $ git clone https://github.com/kubernetes-sigs/cluster-api-provider-gcp.git
