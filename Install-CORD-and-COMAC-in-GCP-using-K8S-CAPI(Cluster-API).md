@@ -229,15 +229,25 @@ Kubernetes master is running at https://127.0.0.1:51537
 KubeDNS is running at https://127.0.0.1:51537/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
 ```
 
-# Create K8S cluster with GCP provider
+# Create K8S cluster manifests with GCP provider
 ### Generate manifests
 ```shell
 $ git clone https://github.com/kubernetes-sigs/cluster-api-provider-gcp.git
+$ export CLUSTER_NAME=comac
+$ export KUBERNETES_VERSION=v1.15.3
+$ ./examples/generate.sh
+$ ll examples/_out/
+total 328
+drwxrwxr-x 2 hyunsun hyunsun   4096 Nov  4 03:02 ./
+drwxrwxr-x 7 hyunsun hyunsun   4096 Nov  4 03:00 ../
+-rw-rw-r-- 1 hyunsun hyunsun    480 Nov  4 03:00 cluster.yaml
+-rw-rw-r-- 1 hyunsun hyunsun  11924 Nov  4 03:00 controlplane.yaml
+-rw-rw-r-- 1 hyunsun hyunsun   4340 Nov  4 03:00 machinedeployment.yaml
+-rw-rw-r-- 1 hyunsun hyunsun 295732 Nov  4 03:00 provider-components.yaml
 
-# Create COMAC specific configuration for control plane
-$ cd cluster-api-provider-gcp/examples/controlplane
+# Generate control plane with COMAC specific configs
+$ cd cluster-api-provider-gcp/examples/_out
 $ cat >> kustomizecomac.yaml << EOF
-drwxr-xr-x  7 hyunsun  staff    224 Nov  6 15:05 controlplane
 apiVersion: bootstrap.cluster.x-k8s.io/v1alpha2
 kind: KubeadmConfig
 metadata:
@@ -253,30 +263,16 @@ spec:
         feature-gates: SCTPSupport=True
 EOF
 
-# Update kustomization.yaml to apply the above config
-$ vi kustomization.yaml
+$ cat >> kustomization.yaml << EOF
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: default
-resources:
-- controlplane.yaml
-configurations:
-- kustomizeconfig.yaml
+bases:
+  - https://github.com/kubernetes-sigs/cluster-api-provider-gcp/examples/controlplane
 patchesStrategicMerge:
-- kustomizeversions.yaml
-- kustomizecomac.yaml  # add this line
+  - kustomizecomac.yaml
+EOF
 
-$ export CLUSTER_NAME=comac
-$ export KUBERNETES_VERSION=v1.15.3
-$ ./examples/generate.sh
-$ ll examples/_out/
-total 328
-drwxrwxr-x 2 hyunsun hyunsun   4096 Nov  4 03:02 ./
-drwxrwxr-x 7 hyunsun hyunsun   4096 Nov  4 03:00 ../
--rw-rw-r-- 1 hyunsun hyunsun    480 Nov  4 03:00 cluster.yaml
--rw-rw-r-- 1 hyunsun hyunsun  11924 Nov  4 03:00 controlplane.yaml
--rw-rw-r-- 1 hyunsun hyunsun   4340 Nov  4 03:00 machinedeployment.yaml
--rw-rw-r-- 1 hyunsun hyunsun 295732 Nov  4 03:00 provider-components.yaml
+$ kustomize build . | envsubst >> controlplane.yaml
 ```
 
 ### Create cluster
