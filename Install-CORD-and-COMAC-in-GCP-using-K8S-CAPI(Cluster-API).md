@@ -104,6 +104,10 @@ curl -s https://api.github.com/repos/kubernetes-sigs/kustomize/releases |\
 tar xzf ./kustomize_v*_${opsys}_amd64.tar.gz
 sudo mv ./kustomize /usr/local/bin/kustomize
 kustomize version
+
+# Install envsubst
+brew install gettext
+brew link --force gettext 
 ```
 
 ### Install kubectl
