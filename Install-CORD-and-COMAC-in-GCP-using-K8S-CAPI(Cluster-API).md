@@ -246,7 +246,7 @@ drwxrwxr-x 7 hyunsun hyunsun   4096 Nov  4 03:00 ../
 -rw-rw-r-- 1 hyunsun hyunsun 295732 Nov  4 03:00 provider-components.yaml
 
 # Generate control plane with COMAC specific configs
-$ cd cluster-api-provider-gcp/examples/_out
+$ cd examples/_out
 $ cat >> kustomizecomac.yaml << EOF
 apiVersion: bootstrap.cluster.x-k8s.io/v1alpha2
 kind: KubeadmConfig
