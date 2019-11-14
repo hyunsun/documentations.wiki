@@ -34,7 +34,7 @@ $ cp kubespray/inventory/local/artifacts/admin.conf .kube/config
 $ kubectl get nodes
 ```
 
-### Install Prometheus Operator in Edge
+### Install Prometheus Operator in Edges
 ```yaml
 $ cat >> prometheus-operator-edge.yaml << EOF
 # prometheus-operator values
