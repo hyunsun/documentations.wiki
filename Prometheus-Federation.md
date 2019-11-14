@@ -147,13 +147,13 @@ $ helm install stable/prometheus-operator --name=monitoring --namespace=monitori
 ```
 
 ### Check Dashboards
-**prometheus**
-http://[central IP]:30090
+**prometheus**: http://[central IP]:30090
 
-To check if the central Prometheus scrapes the metrics from edges correctly. Find `datacenter="onf-menlo"` and `datacenter="onf-tucson"` from the result.
+To check if the central Prometheus scrapes the metrics from edges correctly visit the URL below and find `datacenter="onf-menlo"` and `datacenter="onf-tucson"` from the result.
+
 http://[central IP]:30090/graph?g0.range_input=1h&g0.expr=kube_node_status_capacity&g0.tab=1
 
-**grafana**
-http://[central IP]:30091
+
+**grafana**: http://[central IP]:30091
 * User: admin
 * Pass: prom-operator
