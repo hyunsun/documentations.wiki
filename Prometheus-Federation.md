@@ -37,25 +37,6 @@ $ kubectl get nodes
 ### Install Prometheus Operator in Edges
 ```yaml
 $ cat >> prometheus-operator-edge.yaml << EOF
-# prometheus-operator values
-coreDns:
-  service:
-    selector:
-      k8s-app: kube-dns
-kubeControllerManager:
-  service:
-    selector:
-      component: kube-controller-manager
-kubeScheduler:
-  service:
-    selector:
-      component: kube-scheduler
-kubeProxy:
-  service:
-    selector:
-      k8s-app: kube-proxy
-
-# prometheus values
 prometheus:
   service:
     type: NodePort
@@ -85,25 +66,6 @@ $ helm install stable/prometheus-operator --name=monitoring --namespace=monitori
 ### Install Prometheus Operator in Central
 ```yaml
 $ cat >> prometheus-operator-central.yaml << EOF
-# prometheus-operator values
-coreDns:
-  service:
-    selector:
-      k8s-app: kube-dns
-kubeControllerManager:
-  service:
-    selector:
-      component: kube-controller-manager
-kubeScheduler:
-  service:
-    selector:
-      component: kube-scheduler
-kubeProxy:
-  service:
-    selector:
-      k8s-app: kube-proxy
-
-# prometheus values
 prometheus:
   service:
     type: NodePort
@@ -112,14 +74,13 @@ prometheus:
     externalLabels:
       datacenter: central
     additionalScrapeConfigs:
-      - job_name: agg-prometheus-aggregator
+      - job_name: prometheus-aggregator
         scrape_interval: 15s
         honor_labels: true
         metrics_path: /federate
         params:
           # need to fix this to get all valid monitoring metrics
           match[]:
-            - '{job="prometheus"}'
             - '{job="kube-state-metrics"}'
             - '{__name__=~"job:.*"}'
         static_configs:
