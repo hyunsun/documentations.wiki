@@ -56,8 +56,8 @@ https://console.cloud.google.com/apis/credentials/serviceaccountkey?
 **Ubuntu**
 ```shell
 sudo apt-get install apt-transport-https ca-certificates curl software-properties-common
-sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg | apt-key add -
-sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable”
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo apt-key add -
+sudo add-apt-repository "deb [arch=amd64] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable"
 sudo apt-get update
 sudo apt-get install docker-ce
 ```
@@ -240,6 +240,7 @@ $ export GCP_REGION=us-west1
 $ export GCP_PROJECT=comac
 $ export CLUSTER_NAME=comac
 $ export KUBERNETES_VERSION=v1.15.3
+$ cd cluster-api-provider-gcp/
 $ ./examples/generate.sh
 $ ll examples/_out/
 total 328
