@@ -144,9 +144,7 @@ services:
     kube-api:
       service_cluster_ip_range: 10.43.128.0/17
 network:
-  plugin: calico
-  options:
-    calico_cloud_provider: gce
+  plugin: weave
 monitoring:
   provider: none
 EOF
@@ -306,18 +304,6 @@ helm install --kube-context submariner-east \
     --set submariner.natEnabled="true" \
     submariner-latest/submariner
 
-```
-
-## Work around for GCP
-GCP VM is assigned /32 mask IP address. So route-adgent fails to add routes to the host machine.
-To work around this, add the routes to the virtual router.
-```
-gcloud compute instances add-tags submariner-west-02 --tags submariner-route-agent --zone us-west2-a
-gcloud compute routes create submariner-route-agent \
-    --destination-range=10.44.0.0/16 \
-    --next-hop-instance=submariner-west-01 \
-    --next-hop-instance-zone=us-west2-a \
-    --tags=submariner-route-agent
 ```
 
 ## Verify it works
