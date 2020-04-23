@@ -54,7 +54,7 @@ cluster_name: submariner-broker
 kubernetes_version: "v1.15.11-rancher1-2"
 nodes:
   - address: ${BROKER_NAT_IP}
-    user: hyunsun
+    user: ${UESR}
     role: [controlplane,worker,etcd]
 services:
     kubelet:
@@ -121,10 +121,10 @@ cluster_name: submariner-west
 kubernetes_version: "v1.15.11-rancher1-2"
 nodes:
   - address: ${WEST_01_NAT_IP}
-    user: hyunsun
+    user: ${UESR}
     role: [controlplane,worker,etcd]
   - address: ${WEST_02_NAT_IP}
-    user: hyunsun
+    user: ${UESR}
     role: [worker]
 services:
     kubelet:
@@ -194,10 +194,10 @@ cluster_name: submariner-east
 kubernetes_version: "v1.15.11-rancher1-2"
 nodes:
   - address: ${EAST_01_NAT_IP}
-    user: hyunsun
+    user: ${UESR}
     role: [controlplane,worker,etcd]
   - address: ${EAST_02_NAT_IP}
-    user: hyunsun
+    user: ${UESR}
     role: [worker]
 services:
     kubelet:
