@@ -267,7 +267,7 @@ echo $SUBMARINER_PSK
 
 ## Install Submariner in each cluster
 ```
-kubectl --context submariner-west label node [gw-node] submariner.io/gateway=true
+kubectl --context submariner-west label node $WEST_01_NAT_IP submariner.io/gateway=true
 helm install --kube-context submariner-west \
     --name submariner \
     --namespace submariner \
@@ -283,7 +283,7 @@ helm install --kube-context submariner-west \
     --set submariner.natEnabled="true" \
     submariner-latest/submariner
 
-kubectl --context submariner-east label node [gw-node] submariner.io/gateway=true
+kubectl --context submariner-east label node $EAST_01_NAT_IP submariner.io/gateway=true
 helm install --kube-context submariner-east \
     --name submariner \
     --namespace submariner \
@@ -300,3 +300,39 @@ helm install --kube-context submariner-east \
     submariner-latest/submariner
 
 ```
+## Verify it works
+```
+kubectl config use-context submariner-east
+kubectl get clusters -n submariner
+NAME           AGE
+east-cluster   10m
+west-cluster   14m
+
+ssh $EAST_01_NAT_IP
+sudo ip xfrm policy
+# check if west cluster routings are all added
+exit
+
+ssh $EAST_02_NAT_IP
+hyunsun@submariner-east-02:~$ netstat -rn
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
+0.0.0.0         172.16.0.1      0.0.0.0         UG        0 0          0 eth0
+10.43.0.0       172.16.0.12     255.255.128.0   UG        0 0          0 eth0
+10.43.128.0     172.16.0.12     255.255.128.0   UG        0 0          0 eth0
+10.44.0.0       10.44.0.0       255.255.255.0   UG        0 0          0 flannel.1
+10.44.1.0       0.0.0.0         255.255.255.0   U         0 0          0 cni0
+172.16.0.0      0.0.0.0         255.255.255.0   U         0 0          0 eth0
+172.17.0.0      0.0.0.0         255.255.0.0     U         0 0          0 docker0
+exit
+
+kubectl config use-context submariner-east
+kubectl run -n default nginx --image=nginx
+kubectl get po -o wide
+# check pod IP
+
+kubectl config use-context submariner-west
+kubectl run -i -t busybox --image=busybox --restart=Never
+If you don't see a command prompt, try pressing enter.
+/ # ping <NGINX_POD_IP>
+/ # wget -O - <NGINX_POD_IP>
