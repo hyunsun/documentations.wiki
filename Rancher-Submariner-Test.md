@@ -245,6 +245,8 @@ CURRENT   NAME                CLUSTER             AUTHINFO                      
 ```
 
 ## Install Broker
+Note that Submariner latest Helm chart does not support K8S version 1.16 now.
+
 ```
 helm repo add submariner-latest https://releases.rancher.com/submariner-charts/latest
 helm repo update
