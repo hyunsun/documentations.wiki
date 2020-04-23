@@ -230,8 +230,6 @@ CURRENT   NAME                CLUSTER             AUTHINFO                      
 ```
 
 ## Install Submariner
-Note that Submariner latest Helm chart does not support K8S version 1.16 now.
-
 ### Download subctl
 ```
 cd $HOME/submariner
