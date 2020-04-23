@@ -156,7 +156,9 @@ az vm create \
   --admin-username hyunsun \
   --generate-ssh-keys
 
-EAST_01_NIC=$(az vm nic list -g aether --vm-name submariner-east-01 --query [0].id -o tsv)
+EAST_01_NIC=$(az vm nic list -g aether \
+    --vm-name submariner-east-01 \
+    --query [0].id -o tsv)
 az network nic update --ids $EAST_01_NIC --ip-forwarding true
 az vm open-port -g aether -n submariner-east-01 --port '*'
 
@@ -176,7 +178,9 @@ az vm create \
   --admin-username hyunsun \
   --generate-ssh-keys
 
-EAST_02_NIC=$(az vm nic list -g aether --vm-name submariner-east-02 --query [0].id -o tsv)
+EAST_02_NIC=$(az vm nic list -g aether \
+    --vm-name submariner-east-02 \
+    --query [0].id -o tsv)
 az network nic update --ids $EAST_02_NIC --ip-forwarding true
 az vm open-port -g aether -n submariner-east-02 --port '*'
 
