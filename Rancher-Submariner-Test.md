@@ -36,6 +36,7 @@ gcloud compute instances create submariner-broker \
     --boot-disk-size 50GB \
     --image-family ubuntu-1804-lts \
     --image-project ubuntu-os-cloud \
+    --can-ip-forward \
     --tags submariner
 
 BROKER_NAT_IP=$(gcloud compute instances describe submariner-broker \
@@ -92,6 +93,7 @@ gcloud compute instances create submariner-west-01 \
     --boot-disk-size 50GB \
     --image-family ubuntu-1804-lts \
     --image-project ubuntu-os-cloud \
+    --can-ip-forward \
     --tags submariner
 
 WEST_01_NAT_IP=$(gcloud compute instances describe submariner-west-01 \
@@ -109,6 +111,7 @@ gcloud compute instances create submariner-west-02 \
     --boot-disk-size 50GB \
     --image-family ubuntu-1804-lts \
     --image-project ubuntu-os-cloud \
+    --can-ip-forward \
     --tags submariner
 
 WEST_02_NAT_IP=$(gcloud compute instances describe submariner-west-02 \
@@ -169,6 +172,8 @@ az vm create \
   --admin-username hyunsun \
   --generate-ssh-keys
 
+EAST_01_NIC=$(az vm nic list -g aether --vm-name submariner-east-01 --query [0].id -o tsv)
+az network nic update --ids $EAST_01_NIC --ip-forwarding true
 az vm open-port -g aether -n submariner-east-01 --port '*'
 
 EAST_01_NAT_IP=$(az vm list-ip-addresses -n submariner-east-01 \
@@ -187,6 +192,8 @@ az vm create \
   --admin-username hyunsun \
   --generate-ssh-keys
 
+EAST_02_NIC=$(az vm nic list -g aether --vm-name submariner-east-02 --query [0].id -o tsv)
+az network nic update --ids $EAST_02_NIC --ip-forwarding true
 az vm open-port -g aether -n submariner-east-02 --port '*'
 
 EAST_02_NAT_IP=$(az vm list-ip-addresses -n submariner-east-02 \
