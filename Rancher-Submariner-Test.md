@@ -267,6 +267,7 @@ echo $SUBMARINER_PSK
 
 ## Install Submariner in each cluster
 ```
+kubectl --context submariner-west label node [gw-node] submariner.io/gateway=true
 helm install --kube-context submariner-west \
     --name submariner \
     --namespace submariner \
@@ -282,6 +283,7 @@ helm install --kube-context submariner-west \
     --set submariner.natEnabled="true" \
     submariner-latest/submariner
 
+kubectl --context submariner-east label node [gw-node] submariner.io/gateway=true
 helm install --kube-context submariner-east \
     --name submariner \
     --namespace submariner \
@@ -296,4 +298,5 @@ helm install --kube-context submariner-east \
     --set submariner.serviceCidr="10.44.128.0/17" \
     --set submariner.natEnabled="true" \
     submariner-latest/submariner
+
 ```
