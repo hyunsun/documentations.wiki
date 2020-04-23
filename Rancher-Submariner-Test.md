@@ -50,7 +50,7 @@ exit
 cd $HOME/submariner
 cat >> submariner-broker.yml << EOF
 cluster_name: submariner-broker
-kubernetes_version: "v1.16.8-rancher1-2"
+kubernetes_version: "v1.15.11-rancher1-2"
 nodes:
   - address: ${BROKER_NAT_IP}
     user: hyunsun
@@ -123,7 +123,7 @@ exit
 cd $HOME/submariner
 cat >> submariner-west.yml << EOF
 cluster_name: submariner-west
-kubernetes_version: "v1.16.8-rancher1-2"
+kubernetes_version: "v1.15.11-rancher1-2"
 nodes:
   - address: ${WEST_01_NAT_IP}
     user: hyunsun
@@ -200,7 +200,7 @@ exit
 cd $HOME/submariner
 cat >> submariner-east.yml << EOF
 cluster_name: submariner-east
-kubernetes_version: "v1.16.8-rancher1-2"
+kubernetes_version: "v1.15.11-rancher1-2"
 nodes:
   - address: ${EAST_01_NAT_IP}
     user: hyunsun
