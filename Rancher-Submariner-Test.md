@@ -236,16 +236,17 @@ CURRENT   NAME                CLUSTER             AUTHINFO                      
 ## Install Submariner
 ### Download subctl
 ```
-cd $HOME/submariner
 wget https://github.com/submariner-io/submariner-operator/releases/download/v0.2.0/subctl-v0.2.0-darwin-amd64
 mv subctl-v0.2.0-darwin-amd64 /usr/local/bin/subctl
 ```
 ### Install Broker
 ```
+cd $HOME/submariner
 subctl deploy-broker --kubeconfig kube_config_submariner-broker.yml
 ```
 ### Install Submariner in each cluster
 ```
+cd $HOME/submariner
 subctl join --kubeconfig kube_config_submariner-west.yml broker-info.subm
 # select $WEST_01_NAT_IP as gateway
 subctl join --kubeconfig kube_config_submariner-east.yml broker-info.subm
