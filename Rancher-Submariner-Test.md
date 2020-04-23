@@ -66,9 +66,7 @@ services:
     kube-api:
       service_cluster_ip_range: 10.42.128.0/17
 network:
-  plugin: calico
-  options:
-    calico_cloud_provider: gce
+  plugin: weave
 monitoring:
   provider: none
 EOF
@@ -77,12 +75,6 @@ rke up --config submariner-broker.yml
 export KUBECONFIG=$KUBECONFIG:$PWD/kube_config_submariner-broker.yml
 kubectl config use-context submariner-broker
 kubectl cluster-info
-
-kubectl -n kube-system create serviceaccount tiller
-kubectl create clusterrolebinding tiller \
-  --clusterrole=cluster-admin \
-  --serviceaccount=kube-system:tiller
-helm init --service-account tiller
 ```
 
 ### Create West cluster in GCP
@@ -153,12 +145,6 @@ rke up --config submariner-west.yml
 export KUBECONFIG=$KUBECONFIG:$PWD/kube_config_submariner-west.yml
 kubectl config use-context submariner-west
 kubectl cluster-info
-
-kubectl -n kube-system create serviceaccount tiller
-kubectl create clusterrolebinding tiller \
-  --clusterrole=cluster-admin \
-  --serviceaccount=kube-system:tiller
-helm init --service-account tiller
 ```
 ### Create East cluster in Azure
 ```
@@ -232,12 +218,6 @@ rke up --config submariner-east.yml
 export KUBECONFIG=$KUBECONFIG:$PWD/kube_config_submariner-east.yml
 kubectl config use-context submariner-east
 kubectl cluster-info
-
-kubectl -n kube-system create serviceaccount tiller
-kubectl create clusterrolebinding tiller \
-  --clusterrole=cluster-admin \
-  --serviceaccount=kube-system:tiller
-helm init --service-account tiller
 ```
 
 Make sure all clusters are ready.
@@ -249,71 +229,29 @@ CURRENT   NAME                CLUSTER             AUTHINFO                      
 *         submariner-west     submariner-west     kube-admin-submariner-west
 ```
 
-## Install Broker
+## Install Submariner
 Note that Submariner latest Helm chart does not support K8S version 1.16 now.
 
+### Download subctl
 ```
-helm repo add submariner-latest https://releases.rancher.com/submariner-charts/latest
-helm repo update
-
-SUBMARINER_BROKER_NS=submariner-k8s-broker
-helm install --kube-context submariner-broker \
-    --name ${SUBMARINER_BROKER_NS} \
-    --namespace ${SUBMARINER_BROKER_NS} \
-    submariner-latest/submariner-k8s-broker
-
-SUBMARINER_BROKER_URL=$(kubectl -n default get endpoints kubernetes -o jsonpath="{.subsets[0].addresses[0].ip}:{.subsets[0].ports[?(@.name=='https')].port}")
-SUBMARINER_BROKER_CA=$(kubectl -n ${SUBMARINER_BROKER_NS} get secrets -o jsonpath="{.items[?(@.metadata.annotations['kubernetes\.io/service-account\.name']=='${SUBMARINER_BROKER_NS}-client')].data['ca\.crt']}")
-SUBMARINER_BROKER_TOKEN=$(kubectl -n ${SUBMARINER_BROKER_NS} get secrets -o jsonpath="{.items[?(@.metadata.annotations['kubernetes\.io/service-account\.name']=='${SUBMARINER_BROKER_NS}-client')].data.token}"|base64 --decode)
-SUBMARINER_PSK=$(cat /dev/urandom | LC_CTYPE=C tr -dc 'a-zA-Z0-9' | fold -w 64 | head -n 1)
-echo $SUBMARINER_PSK
-# Note this key
+cd $HOME/submariner
+wget https://github.com/submariner-io/submariner-operator/releases/download/v0.2.0/subctl-v0.2.0-darwin-amd64
+mv subctl-v0.2.0-darwin-amd64 /usr/local/bin/subctl
 ```
-
-## Install Submariner in each cluster
+### Install Broker
 ```
-kubectl --context submariner-west label node $WEST_01_NAT_IP submariner.io/gateway=true
-helm install --kube-context submariner-west \
-    --name submariner \
-    --namespace submariner \
-    --set ipsec.psk="${SUBMARINER_PSK}" \
-    --set broker.server="${SUBMARINER_BROKER_URL}" \
-    --set broker.token="${SUBMARINER_BROKER_TOKEN}" \
-    --set broker.namespace="${SUBMARINER_BROKER_NS}" \
-    --set broker.ca="${SUBMARINER_BROKER_CA}" \
-    \
-    --set submariner.clusterId="west-cluster" \
-    --set submariner.clusterCidr="10.43.0.0/17" \
-    --set submariner.serviceCidr="10.43.128.0/17" \
-    --set submariner.natEnabled="true" \
-    submariner-latest/submariner
-
-kubectl --context submariner-east label node $EAST_01_NAT_IP submariner.io/gateway=true
-helm install --kube-context submariner-east \
-    --name submariner \
-    --namespace submariner \
-    --set ipsec.psk="${SUBMARINER_PSK}" \
-    --set broker.server="${SUBMARINER_BROKER_URL}" \
-    --set broker.token="${SUBMARINER_BROKER_TOKEN}" \
-    --set broker.namespace="${SUBMARINER_BROKER_NS}" \
-    --set broker.ca="${SUBMARINER_BROKER_CA}" \
-    \
-    --set submariner.clusterId="east-cluster" \
-    --set submariner.clusterCidr="10.44.0.0/17" \
-    --set submariner.serviceCidr="10.44.128.0/17" \
-    --set submariner.natEnabled="true" \
-    submariner-latest/submariner
-
+subctl deploy-broker --kubeconfig kube_config_submariner-broker.yml
+```
+### Install Submariner in each cluster
+```
+subctl join --kubeconfig kube_config_submariner-west.yml broker-info.subm
+# select $WEST_01_NAT_IP as gateway
+subctl join --kubeconfig kube_config_submariner-east.yml broker-info.subm
+# select $EAST_01_NAT_IP as gateway
 ```
 
 ## Verify it works
 ```
-kubectl config use-context submariner-east
-kubectl get clusters -n submariner
-NAME           AGE
-east-cluster   10m
-west-cluster   14m
-
 ssh $EAST_01_NAT_IP
 sudo ip xfrm policy
 # check if west cluster routings are all added
@@ -324,12 +262,15 @@ hyunsun@submariner-east-02:~$ netstat -rn
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
 0.0.0.0         172.16.0.1      0.0.0.0         UG        0 0          0 eth0
-10.43.0.0       172.16.0.12     255.255.128.0   UG        0 0          0 eth0
-10.43.128.0     172.16.0.12     255.255.128.0   UG        0 0          0 eth0
-10.44.0.0       10.44.0.0       255.255.255.0   UG        0 0          0 flannel.1
-10.44.1.0       0.0.0.0         255.255.255.0   U         0 0          0 cni0
+10.43.0.0       240.16.0.12     255.255.128.0   UG        0 0          0 vx-submariner
+10.43.128.0     240.16.0.12     255.255.128.0   UG        0 0          0 vx-submariner
+10.44.0.0       0.0.0.0         255.255.255.0   U         0 0          0 cni0
+10.44.1.0       10.44.1.0       255.255.255.0   UG        0 0          0 flannel.1
+168.63.129.16   172.16.0.1      255.255.255.255 UGH       0 0          0 eth0
+169.254.169.254 172.16.0.1      255.255.255.255 UGH       0 0          0 eth0
 172.16.0.0      0.0.0.0         255.255.255.0   U         0 0          0 eth0
 172.17.0.0      0.0.0.0         255.255.0.0     U         0 0          0 docker0
+240.0.0.0       0.0.0.0         255.0.0.0       U         0 0          0 vx-submariner
 exit
 
 kubectl config use-context submariner-east
