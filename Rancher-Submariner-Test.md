@@ -153,7 +153,7 @@ az vm create \
   --name submariner-east-01 \
   --size Standard_DS2_v2 \
   --image UbuntuLTS \
-  --admin-username hyunsun \
+  --admin-username ${USER} \
   --generate-ssh-keys
 
 EAST_01_NIC=$(az vm nic list -g aether \
@@ -175,7 +175,7 @@ az vm create \
   --name submariner-east-02 \
   --size Standard_DS2_v2 \
   --image UbuntuLTS \
-  --admin-username hyunsun \
+  --admin-username ${USER} \
   --generate-ssh-keys
 
 EAST_02_NIC=$(az vm nic list -g aether \
@@ -261,7 +261,7 @@ sudo ip xfrm policy
 exit
 
 ssh $EAST_02_NAT_IP
-hyunsun@submariner-east-02:~$ netstat -rn
+$ netstat -rn
 Kernel IP routing table
 Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
 0.0.0.0         172.16.0.1      0.0.0.0         UG        0 0          0 eth0
