@@ -334,3 +334,34 @@ Corefile:
     loadbalance
 }
 ```
+```
+$ kubectl config use-context submariner-west
+cat << EOF | calicoctl create -f -
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service
+spec:
+  selector:
+    app: MyApp
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 9376
+EOF
+$ kubectl get svc
+NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+kubernetes   ClusterIP   10.43.128.1     <none>        443/TCP   24m
+my-service   ClusterIP   10.43.228.156   <none>        80/TCP    5s
+
+kubectl config use-context submariner-east
+kubectl run -i -t busybox --image=busybox --restart=Never
+If you don't see a command prompt, try pressing enter.
+/ # nslookup my-service
+Server:		10.44.128.10
+Address:	10.44.128.10:53
+
+Name:	my-service.default.svc.east.local
+Address: 10.43.228.156
+```
+
