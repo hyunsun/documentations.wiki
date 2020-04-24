@@ -254,6 +254,24 @@ subctl join --kubeconfig kube_config_submariner-east.yml broker-info.subm
 ```
 
 ## Verify it works
+### Check resources
+```
+$ kubectl config use-context submariner-broker
+$ kubectl get clusters -n submariner-k8s-broker
+NAME              AGE
+submariner-east   7s
+submariner-west   4m28s
+
+$ kubectl get endpoints.submariner.io -n submariner-k8s-broker
+NAME                                                           AGE
+submariner-east-submariner-cable-submariner-east-172-16-0-12   109s
+submariner-west-submariner-cable-submariner-west-10-168-0-16   6m10s
+
+$ kubectl get multiclusterservices.lighthouse.submariner.io -n submariner-k8s-broker
+NAME                                                 AGE
+default-http-backend-ingress-nginx-submariner-east   2m7s
+default-http-backend-ingress-nginx-submariner-west   6m25s
+```
 ### Check routings
 ```
 ssh $EAST_01_NAT_IP
