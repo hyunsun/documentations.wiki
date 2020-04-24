@@ -379,4 +379,4 @@ Name:	my-service.test.svc.east.local
 Address: 10.43.148.53
 ```
 
-Note that I had to use current cluster's domain suffix, not the actual domain suffix that the Service exits. Which works different with forwarding plugin. 
+Note that I had to use the current cluster's domain suffix, not the actual domain suffix that the Service exits, which is different from how `forwarding` plugin works. 
