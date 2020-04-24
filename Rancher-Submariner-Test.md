@@ -309,4 +309,28 @@ If you don't see a command prompt, try pressing enter.
 / # wget -O - <NGINX_POD_IP>
 ```
 ### Check cross-cluster service discovery
-
+```
+$ kubectl describe cm -n kube-system coredns
+# check lighthouse plugin in Corefile
+Corefile:
+----
+.:53 {
+    errors
+    health
+    kubernetes east.local in-addr.arpa ip6.arpa {
+      pods insecure
+      upstream
+      fallthrough
+      ttl 30
+    }
+    lighthouse east.local {
+      fallthrough
+    }
+    prometheus :9153
+    forward . "/etc/resolv.conf"
+    cache 30
+    loop
+    reload
+    loadbalance
+}
+```
