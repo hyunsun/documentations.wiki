@@ -235,6 +235,7 @@ CURRENT   NAME                CLUSTER             AUTHINFO                      
 
 ## Install Submariner
 ### Download subctl
+v0.3.0 is required to test lighthouse(coredns plugin) without kubefed.
 ```
 wget https://github.com/submariner-io/submariner-operator/releases/download/v0.3.0-rc1/subctl-v0.3.0-rc1-darwin-amd64
 mv subctl-v0.3.0-rc1-darwin-amd64 /usr/local/bin/subctl
