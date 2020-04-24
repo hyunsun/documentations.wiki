@@ -236,13 +236,13 @@ CURRENT   NAME                CLUSTER             AUTHINFO                      
 ## Install Submariner
 ### Download subctl
 ```
-wget https://github.com/submariner-io/submariner-operator/releases/download/v0.2.0/subctl-v0.2.0-darwin-amd64
-mv subctl-v0.2.0-darwin-amd64 /usr/local/bin/subctl
+wget https://github.com/submariner-io/submariner-operator/releases/download/v0.3.0-rc1/subctl-v0.3.0-rc1-darwin-amd64
+mv subctl-v0.3.0-rc1-darwin-amd64 /usr/local/bin/subctl
 ```
 ### Install Broker
 ```
 cd $HOME/submariner
-subctl deploy-broker --kubeconfig kube_config_submariner-broker.yml
+subctl deploy-broker --kubeconfig kube_config_submariner-broker.yml --service-discovery
 ```
 ### Install Submariner in each cluster
 ```
@@ -254,6 +254,7 @@ subctl join --kubeconfig kube_config_submariner-east.yml broker-info.subm
 ```
 
 ## Verify it works
+### Check routings
 ```
 ssh $EAST_01_NAT_IP
 sudo ip xfrm policy
@@ -275,7 +276,9 @@ Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface
 172.17.0.0      0.0.0.0         255.255.0.0     U         0 0          0 docker0
 240.0.0.0       0.0.0.0         255.0.0.0       U         0 0          0 vx-submariner
 exit
-
+```
+### Check cross-cluster pod communication
+```
 kubectl config use-context submariner-east
 kubectl run -n default nginx --image=nginx
 kubectl get po -o wide
@@ -286,3 +289,6 @@ kubectl run -i -t busybox --image=busybox --restart=Never
 If you don't see a command prompt, try pressing enter.
 / # ping <NGINX_POD_IP>
 / # wget -O - <NGINX_POD_IP>
+```
+### Check cross-cluster service discovery
+
