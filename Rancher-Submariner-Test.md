@@ -305,14 +305,13 @@ kubectl get po -o wide
 
 kubectl config use-context submariner-west
 kubectl run -i -t busybox --image=busybox --restart=Never
-If you don't see a command prompt, try pressing enter.
 / # ping <NGINX_POD_IP>
 / # wget -O - <NGINX_POD_IP>
 ```
 ### Check cross-cluster service discovery
+Check ligghthouse plugin from Corefile.
 ```
 $ kubectl describe cm -n kube-system coredns
-# check lighthouse plugin in Corefile
 Corefile:
 ----
 .:53 {
@@ -335,6 +334,8 @@ Corefile:
     loadbalance
 }
 ```
+
+Test service discovery in other cluster.
 ```
 $ kubectl config use-context submariner-west
 cat << EOF | calicoctl create -f -
@@ -355,14 +356,27 @@ NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
 kubernetes   ClusterIP   10.43.128.1     <none>        443/TCP   24m
 my-service   ClusterIP   10.43.228.156   <none>        80/TCP    5s
 
+$ kubectl create ns test
+$ kubectl create -f service.yml -n test
+$ kubectl get svc -n test
+NAME         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+my-service   ClusterIP   10.43.148.53   <none>        80/TCP    7s
+
 kubectl config use-context submariner-east
 kubectl run -i -t busybox --image=busybox --restart=Never
-If you don't see a command prompt, try pressing enter.
 / # nslookup my-service
 Server:		10.44.128.10
 Address:	10.44.128.10:53
 
 Name:	my-service.default.svc.east.local
 Address: 10.43.228.156
+
+/ # nslookup my-service.test.svc.east.local
+Server:		10.44.128.10
+Address:	10.44.128.10:53
+
+Name:	my-service.test.svc.east.local
+Address: 10.43.148.53
 ```
 
+Note that I had to use current cluster's domain suffix, not the actual domain suffix that the Service exits. Which works different with forwarding plugin. 
