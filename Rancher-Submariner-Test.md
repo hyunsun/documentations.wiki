@@ -338,7 +338,7 @@ Corefile:
 Test service discovery in other cluster.
 ```
 $ kubectl config use-context submariner-west
-cat << EOF | calicoctl create -f -
+cat << EOF | kubectl create -f -
 apiVersion: v1
 kind: Service
 metadata:
