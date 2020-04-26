@@ -95,6 +95,7 @@ WEST_01_NAT_IP=$(gcloud compute instances describe submariner-west-01 \
 ssh $WEST_01_NAT_IP
 sudo apt update && sudo apt install docker.io -y
 sudo usermod -aG docker $USER && newgrp docker
+sudo iptables -P FORWARD ACCEPT
 exit
 
 gcloud compute instances create submariner-west-02 \
@@ -113,6 +114,7 @@ WEST_02_NAT_IP=$(gcloud compute instances describe submariner-west-02 \
 ssh $WEST_02_NAT_IP
 sudo apt update && sudo apt install docker.io -y
 sudo usermod -aG docker $USER && newgrp docker
+sudo iptables -P FORWARD ACCEPT
 exit
 
 cd $HOME/submariner
@@ -168,6 +170,7 @@ EAST_01_NAT_IP=$(az vm list-ip-addresses -n submariner-east-01 \
 ssh $EAST_01_NAT_IP
 sudo apt update && sudo apt install docker.io -y
 sudo usermod -aG docker $USER && newgrp docker
+sudo iptables -P FORWARD ACCEPT
 exit
 
 az vm create \
@@ -190,6 +193,7 @@ EAST_02_NAT_IP=$(az vm list-ip-addresses -n submariner-east-02 \
 ssh $EAST_02_NAT_IP
 sudo apt update && sudo apt install docker.io -y
 sudo usermod -aG docker $USER && newgrp docker
+sudo iptables -P FORWARD ACCEPT
 exit
 
 cd $HOME/submariner
