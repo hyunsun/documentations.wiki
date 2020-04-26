@@ -379,4 +379,4 @@ Name:	my-service.test.svc.east.local
 Address: 10.43.148.53
 ```
 
-Note that I had to use the current cluster's domain suffix, not the actual domain suffix that the Service exits, which is different from how `forwarding` plugin works. 
+Note that I had to use the current cluster's domain suffix, not the actual domain suffix that the Service exits, which is different from how `forward` plugin works. Also, lighthouse does not support headless service discovery yet.
