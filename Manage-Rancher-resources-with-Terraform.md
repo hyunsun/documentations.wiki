@@ -219,6 +219,9 @@ terraform plan
 terraform apply
 ```
 
+## Manage multiple similar environments
+https://github.com/hyunsun/terraform-rancher
+
 ## References
 https://learn.hashicorp.com/terraform/getting-started/install.html
 https://www.terraform.io/docs/providers/rancher2/index.html
