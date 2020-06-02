@@ -3,44 +3,82 @@
 * A running cluster in Rancher
 
 ## Install Terraform
-```
+```bash
 $ brew install terraform
 $ terraform version
 Terraform v0.12.26
 $ terraform -install-autocomplete
 ```
 
-## Test Rancher2 provider
-I'm going to create a project to a one of the cluster. Here is the current project list.
-```
+## Create a project to Rancher with Rancher2 provider
+I'm going to create a project "CordPlatform" to a one of the cluster. Here is the current project list.
+```bash
 $ rancher projects c-pfwct
 ID                NAME          STATE     DESCRIPTION
 c-pfwct:p-4h68b   Default       active    Default project created for the cluster
-c-pfwct:p-kf597   hwchiu-test   active    
 c-pfwct:p-q9r9n   System        active    System project created for the cluster
 ```
 
-Create Terraform configuration file named `main.tf`.
-```
+Create Terraform configuration file named `main.tf` and variable file named `variables.tf`.
+```bash
 $ mkdir $HOME/terraform-rancher-test && cd $_
 $ cat >> main.tf << EOF
+terraform {
+  required_version = ">= 0.12"
+  required_providers {
+    rancher2 = {
+      version = ">= 1.8.3"
+    }
+  }
+}
+
 provider "rancher2" {
-  api_url    = ${RANCHER_API_URL}
-  access_key = ${RANCHER_ACCESS_KEY}
-  secret_key = ${RANCHER_SECRET_KEY}
+  api_url    = var.api_url
+  access_key = var.access_key
+  secret_key = var.secret_key
+}
+
+data "rancher2_cluster" "cluster" {
+  name = var.cluster_name
 }
 
 resource "rancher2_project" "CordPlatform" {
   name = "CordPlatform"
-  cluster_id = ${CLUSTER_ID}
+  cluster_id = data.rancher2_cluster.cluster.id
+}
+EOF
+
+$ cat >> variables.tf << EOF
+variable "api_url" {
+  description = "rancher api url"
+}
+
+variable "access_key" {
+  description = "rancher api access key"
+}
+
+variable "secret_key" {
+  description = "rancher api secret key"
+}
+
+variable "cluster_name" {
+  description = "target cluster name"
 }
 EOF
 ```
 
 Apply the configuration.
-```
+```bash
 $ cd $HOME/terraform-rancher-test
 $ terraform init
+
+# set environment variables
+# environment variable starts with "TF_VAR" is registered as Terraform variable
+$ export TF_VAR_api_url=<your rancher url>
+$ export TF_VAR_access_key=<access key>
+$ export TF_VAR_secret_key=<secret key>
+$ export TF_VAR_cluster_name=aether-test
+
 $ terraform plan
 Refreshing Terraform state in-memory prior to plan...
 The refreshed state will be used to calculate this plan, but will not be
@@ -89,15 +127,90 @@ Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
 ```
 
 Confirm that `CordPlatform` project is added.
-```
+```bash
 $ rancher projects c-pfwct
 ID                NAME           STATE     DESCRIPTION
 c-pfwct:p-4h68b   Default        active    Default project created for the cluster
 c-pfwct:p-czwh4   CordPlatform   active    
-c-pfwct:p-kf597   hwchiu-test    active    
 c-pfwct:p-q9r9n   System         active    System project created for the cluster
 ```
 
+Remove the change.
+```bash
+$ terraform destroy
+```
+
+## Install an application to Rancher with Rancher2 provider
+Create `main.tf`
+```
+# Configure the Rancher2 provider to admin
+terraform {
+  required_version = ">= 0.12"
+  required_providers {
+    rancher2 = {
+      version = ">= 1.8.3"
+    }
+  }
+}
+provider "rancher2" {
+  api_url    = var.api_url
+  access_key = var.access_key
+  secret_key = var.secret_key
+}
+
+data "rancher2_cluster" "cluster" {
+  name = var.cluster_name
+}
+
+resource "rancher2_project" "cord_platform" {
+  name = "CordPlatform"
+  cluster_id = data.rancher2_cluster.cluster.id
+}
+
+resource "rancher2_namespace" "cord-platform" {
+  name = "cord-platform"
+  project_id = rancher2_project.cord_platform.id
+}
+
+resource "rancher2_app" "prometheus" {
+  catalog_name = "helm"
+  name = "prometheus"
+  project_id = rancher2_project.cord_platform.id
+  target_namespace = rancher2_namespace.cord-platform.name
+  template_name = "prometheus"
+  template_version = "11.3.0"
+  answers = var.prometheus
+}
+```
+
+Create `variables.tf`
+```
+variable "access_key" {
+  description = "rancher api access key"
+}
+
+variable "secret_key" {
+  description = "rancher api secret key"
+}
+
+variable "cluster_name" {
+  description = "target cluster name"
+}
+
+variable "answers_prometheus" {
+  description = "values for prometheus app"
+}
+```
+
+Create `terraform.tfvars`
+```
+cluster_name = "aether-test"
+answers_prometheus = {
+    "alertmanager.enabled" = false
+    "alertmanager.persistentVolume.enabled" = false
+    "server.persistentVolume.enabled" = false
+    "server.global.external_labels.datacenter" = "edge-aether-test"
+}```
 
 ## References
 https://learn.hashicorp.com/terraform/getting-started/install.html
