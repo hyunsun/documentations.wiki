@@ -141,7 +141,7 @@ $ terraform destroy
 ```
 
 ## Install an application to Rancher with Rancher2 provider
-Create `main.tf`
+Edit `main.tf`
 ```
 # Configure the Rancher2 provider to admin
 terraform {
@@ -183,7 +183,7 @@ resource "rancher2_app" "prometheus" {
 }
 ```
 
-Create `variables.tf`
+Edit `variables.tf`
 ```
 variable "access_key" {
   description = "rancher api access key"
@@ -210,7 +210,14 @@ answers_prometheus = {
     "alertmanager.persistentVolume.enabled" = false
     "server.persistentVolume.enabled" = false
     "server.global.external_labels.datacenter" = "edge-aether-test"
-}```
+}
+```
+
+Apply the change.
+```bash
+terraform plan
+terraform apply
+```
 
 ## References
 https://learn.hashicorp.com/terraform/getting-started/install.html
